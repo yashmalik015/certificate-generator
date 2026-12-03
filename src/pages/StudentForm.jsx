@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Upload, Check, AlertCircle, Eye, Search, Sparkles, X, CheckSquare, Square } from 'lucide-react';
+import QRCode from 'qrcode';
 import api from '../api/axiosClient';
 
 const DEFAULT_CERTIFICATE_TEMPLATES = [
   { id: 'Certificate of Appreciation', label: 'Certificate of Appreciation', category: 'Appreciation', previewUrl: '/assets/certificate-templates/Certificate%20of%20Appreciation.png' },
+  { id: 'INDIAN SCIENTIST AWARD', label: 'Indian Scientist Award', category: 'Honorary Awards', previewUrl: '/assets/certificate-templates/INDIAN%20SCIENTIST%20AWARD.png' },
   { id: 'INTERNATIONAL BUSINESS EXCELLENCE AWARD', label: 'International Business Excellence Award', category: 'Honorary Awards', previewUrl: '/assets/certificate-templates/INTERNATIONAL%20BUSINESS%20EXCELLENCE%20AWARD.png' },
   { id: 'BHARTIYA GAURAV RATAN SAMMAN', label: 'Bhartiya Gaurav Ratan Samman', category: 'Honorary Awards', previewUrl: '/assets/certificate-templates/BHARTIYA%20GAURAV%20RATAN%20SAMMAN.png' },
   { id: 'RASHTRIYA GAURAV RATAN SAMMAN', label: 'Rashtriya Gaurav Ratan Samman', category: 'Honorary Awards', previewUrl: '/assets/certificate-templates/RASHTRIYA%20GAURAV%20RATAN%20SAMMAN.png' },
@@ -269,6 +271,20 @@ const StudentForm = () => {
     };
 
     const PHOTO_CONFIGS = {
+      'indian-scientist-award': {
+        innerX: 251.24,
+        innerY: 351.56,
+        innerWidth: 92.80,
+        innerHeight: 107.85,
+        cornerRadius: 6.27,
+        frameX: 251.24,
+        frameY: 351.56,
+        frameWidth: 92.80,
+        frameHeight: 107.85,
+        frameRadius: 6.27,
+        borderWidth: 0,
+        borderColor: null
+      },
       'international-business-excellence-award': {
         innerX: 254.91,
         innerY: 438.94,
@@ -483,6 +499,76 @@ const StudentForm = () => {
         }
         ctx.fillStyle = '#111827';
         ctx.fillText(rawName, 430.42 * scaleX, (595.2756 - 327.13) * scaleY);
+      } else if (lowerId.includes('scientist')) {
+        const scaleX = pW / 595.28;
+        const scaleY = pH / 856.13;
+
+        const cinNo = formData.cin_no || 'U85499DL2025NPL459383';
+        const licenceNo = formData.licence_no || '176566';
+        const slNo = formData.serial_no || (formData.refno ? (formData.refno.includes('459383') ? formData.refno : `459383/${formData.refno.replace(/^IHREO\/?/, 'IHREO')}`) : '459383/IHREO027');
+        const regNo = formData.reg_no || '459383';
+
+        // 1. Top Left 4 Lines
+        ctx.fillStyle = '#111827';
+        const idPx = Math.round(10.0 * scaleX);
+        ctx.font = `${idPx}px Arial, Helvetica, sans-serif`;
+        ctx.textAlign = 'left';
+        ctx.fillText(`CIN NO:- ${cinNo}`, 74.41 * scaleX, (856.13 - 799.28) * scaleY);
+        ctx.fillText(`Licence No:- ${licenceNo}`, 74.41 * scaleX, (856.13 - 786.74) * scaleY);
+        ctx.fillText(`Sl. No. ${slNo}`, 74.41 * scaleX, (856.13 - 774.20) * scaleY);
+        ctx.fillText(`Reg No. ${regNo}`, 74.41 * scaleX, (856.13 - 761.65) * scaleY);
+
+        // 2. Top-Right QR Code
+        const cleanCertNo = String(formData.certificateNumber || slNo.replace('IHREO/', 'IHREO/CERT/') || 'IHREO/CERT/2026/0027').replace(/WCAEO/gi, 'IHREO');
+        const verifyUrl = `${window.location.origin}/verify?cert=${encodeURIComponent(cleanCertNo)}`;
+        QRCode.toDataURL(verifyUrl, { margin: 1, width: Math.max(120, Math.round(61.03 * scaleX)), errorCorrectionLevel: 'M' })
+          .then((qrDataUrl) => {
+            const qImg = new Image();
+            qImg.onload = () => {
+              ctx.drawImage(qImg, 468.20 * scaleX, (856.13 - 744.93 - 61.03) * scaleY, 61.03 * scaleX, 61.03 * scaleY);
+            };
+            qImg.src = qrDataUrl;
+          })
+          .catch(() => {});
+
+        // 3. Recipient Photo inside original rounded gold frame
+        if (formData.photoUrl) {
+          const pImg = new Image();
+          pImg.onload = () => {
+            renderPhotoOnCanvas(ctx, pImg, PHOTO_CONFIGS['indian-scientist-award'], scaleX, scaleY, 856.13, formData.focalPoint);
+          };
+          pImg.src = formData.photoUrl;
+        }
+
+        // 4. Recipient Full Name
+        const rawName = String(formData.fullName || 'Recipient Full Name').trim();
+        ctx.textAlign = 'center';
+        let namePx = Math.round(17.5 * scaleX);
+        ctx.font = `bold ${namePx}px "Times New Roman", serif`;
+        while (namePx > Math.round(10.0 * scaleX) && ctx.measureText(rawName).width > 248 * scaleX) {
+          namePx -= 1;
+          ctx.font = `bold ${namePx}px "Times New Roman", serif`;
+        }
+        ctx.fillStyle = '#171723';
+        ctx.fillText(rawName, pW / 2, (856.13 - 329.83) * scaleY);
+
+        // 5. Dynamic Award Category (red bold italic)
+        let rawCat = formData.category || formData.awardSubject || formData.subject || 'Science & Research';
+        let cleanCat = String(rawCat).trim();
+        if (!cleanCat) cleanCat = 'Science & Research';
+        let catPx = Math.round(13.5 * scaleX);
+        ctx.font = `italic bold ${catPx}px "Times New Roman", serif`;
+        while (catPx > Math.round(8.5 * scaleX) && ctx.measureText(cleanCat).width > 340 * scaleX) {
+          catPx -= 1;
+          ctx.font = `italic bold ${catPx}px "Times New Roman", serif`;
+        }
+        ctx.fillStyle = '#e11926';
+        ctx.fillText(cleanCat, pW / 2, (856.13 - 175.94) * scaleY);
+
+        // 6. Date of Issue
+        ctx.font = `${Math.round(10.0 * scaleX)}px Arial, Helvetica, sans-serif`;
+        ctx.fillStyle = '#171723';
+        ctx.fillText(`Date of Issue : ${dateFormatted}`, pW / 2, (856.13 - 129.59) * scaleY);
       } else if (lowerId.includes('international') || (lowerId.includes('business') && lowerId.includes('excellence'))) {
         const scaleX = pW / 595.28;
         const scaleY = pH / 841.89;

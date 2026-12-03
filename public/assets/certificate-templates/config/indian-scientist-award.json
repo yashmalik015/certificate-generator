@@ -1,0 +1,85 @@
+{
+  "pageWidth": 595.28,
+  "pageHeight": 856.13,
+  "fields": {
+    "cin_no": {
+      "x": 74.41,
+      "y": 799.28,
+      "fontSize": 10,
+      "align": "left",
+      "color": "#111827",
+      "font": "regular"
+    },
+    "licence_no": {
+      "x": 74.41,
+      "y": 786.74,
+      "fontSize": 10,
+      "align": "left",
+      "color": "#111827",
+      "font": "regular"
+    },
+    "serial_no": {
+      "x": 74.41,
+      "y": 774.2,
+      "fontSize": 10,
+      "align": "left",
+      "color": "#111827",
+      "font": "regular"
+    },
+    "reg_no": {
+      "x": 74.41,
+      "y": 761.65,
+      "fontSize": 10,
+      "align": "left",
+      "color": "#111827",
+      "font": "regular"
+    },
+    "fullName": {
+      "x": 297.64,
+      "y": 329.83,
+      "fontSize": 17.5,
+      "align": "center",
+      "color": "#171723",
+      "font": "bold"
+    },
+    "category": {
+      "x": 297.64,
+      "y": 175.94,
+      "fontSize": 13.5,
+      "align": "center",
+      "color": "#e11926",
+      "font": "bold-italic"
+    },
+    "issue_date": {
+      "x": 297.64,
+      "y": 129.59,
+      "fontSize": 10,
+      "align": "center",
+      "color": "#171723",
+      "font": "regular"
+    }
+  },
+  "photo": {
+    "x": 251.24,
+    "y": 351.56,
+    "width": 92.8,
+    "height": 107.85,
+    "borderRadius": 6.27,
+    "borderWidth": 0,
+    "innerX": 251.24,
+    "innerY": 351.56,
+    "innerWidth": 92.8,
+    "innerHeight": 107.85,
+    "cornerRadius": 6.27,
+    "frameX": 251.24,
+    "frameY": 351.56,
+    "frameWidth": 92.8,
+    "frameHeight": 107.85,
+    "frameRadius": 6.27
+  },
+  "qrCode": {
+    "x": 468.2,
+    "y": 744.93,
+    "size": 61.03
+  }
+}
