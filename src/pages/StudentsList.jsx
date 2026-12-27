@@ -103,6 +103,7 @@ const StudentsList = () => {
     if (lower.includes('shree') || (lower.includes('rashtriya') && lower.includes('padma'))) return 'Padma Shree';
     if (lower.includes('padma')) return 'Padma Bhushan';
     if (lower.includes('arya') || lower.includes('samaj')) return 'Arya Bhushan';
+    if (lower.includes('selection letter') || (lower.includes('doctorate') && lower.includes('letter'))) return 'Selection Letter';
     if (lower.includes('doctorate')) return 'Doctorate Award';
     if (lower.includes('membership')) return 'Member Cert';
     if (lower.includes('id-card') || lower.includes('id card')) return 'ID Card';

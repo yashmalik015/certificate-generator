@@ -1,0 +1,46 @@
+{
+  "pageWidth": 595.28,
+  "pageHeight": 841.89,
+  "fields": {
+    "refno": {
+      "x": 41.75,
+      "y": 694.29,
+      "fontSize": 9.5,
+      "align": "left",
+      "color": "#000000",
+      "font": "regular"
+    },
+    "issue_date": {
+      "x": 434.15,
+      "y": 694.29,
+      "fontSize": 9.5,
+      "align": "left",
+      "color": "#000000",
+      "font": "regular"
+    },
+    "fullName": {
+      "x": 41.75,
+      "y": 653,
+      "fontSize": 11.5,
+      "align": "left",
+      "color": "#000000",
+      "font": "bold"
+    },
+    "address": {
+      "x": 41.75,
+      "y": 636,
+      "fontSize": 10.5,
+      "align": "left",
+      "color": "#000000",
+      "font": "regular"
+    },
+    "category": {
+      "x": 41.75,
+      "y": 550,
+      "fontSize": 11.5,
+      "align": "left",
+      "color": "#000000",
+      "font": "regular"
+    }
+  }
+}

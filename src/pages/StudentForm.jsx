@@ -14,6 +14,7 @@ const DEFAULT_CERTIFICATE_TEMPLATES = [
   { id: 'Bhartiya Padma Bhushan Samman', label: 'Bhartiya Padma Bhushan Samman', category: 'Honorary Awards', previewUrl: '/assets/certificate-templates/Bhartiya%20Padma%20Bhushan%20Samman.png' },
   { id: 'ARYA BHUSHAN SAMAJ SEVA AWARD', label: 'Arya Bhushan Samaj Seva Award', category: 'Honorary Awards', previewUrl: '/assets/certificate-templates/ARYA%20BHUSHAN%20SAMAJ%20SEVA%20AWARD.png' },
   { id: 'Doctorate IHREO', label: 'Honorary Doctorate Award', category: 'Academic & Honorary', previewUrl: '/assets/certificate-templates/Doctorate%20IHREO.png' },
+  { id: 'IHREO Honorary Doctorate Selection Letter 2027', label: 'IHREO Honorary Doctorate Selection Letter 2027', category: 'Academic & Honorary', previewUrl: '/assets/certificate-templates/IHREO%20Honorary%20Doctorate%20Selection%20Letter%202027.png' },
   { id: 'universal-membership-certificate', label: 'Certificate of Lifetime Membership', category: 'Membership', previewUrl: '/assets/certificate-templates/universal-membership-certificate.png' },
   { id: 'universal-id-card', label: 'Universal ID Card', category: 'Identity Card', previewUrl: '/assets/certificate-templates/universal-id-card.png' }
 ];
@@ -880,6 +881,136 @@ const StudentForm = () => {
           : new Date().toLocaleDateString('en-GB');
         ctx.font = `bold ${Math.round(10.0 * scaleX)}px "Times New Roman", serif`;
         ctx.fillText(`Date of Issue : ${dateFormattedArya}`, pW / 2, (843.89 - 122.50) * scaleY);
+      } else if (lowerId.includes('selection letter') || (lowerId.includes('doctorate') && lowerId.includes('letter'))) {
+        const refW = 595.28, refH = 841.89;
+        const scaleX = pW / refW;
+        const scaleY = pH / refH;
+        const leftX = 41.75;
+        const rightX = refW - 41.75;
+        const maxW = rightX - leftX;
+        let curY = refH - 147.60;
+        const toCanvasY = (pdfY) => (refH - pdfY) * scaleY;
+
+        const wrapLines = (text, maxPx) => {
+          const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+          const lines = [];
+          let current = [];
+          for (const word of words) {
+            const candidate = [...current, word].join(' ');
+            if (current.length > 0 && ctx.measureText(candidate).width > maxPx) {
+              lines.push(current);
+              current = [word];
+            } else {
+              current.push(word);
+            }
+          }
+          if (current.length > 0) lines.push(current);
+          return lines;
+        };
+
+        const refSerialNo = String(formData.refno || formData.serial_no || '').trim();
+        const fullNameStr = String(formData.fullName || '').trim();
+        const addressStr = String(formData.address || '').trim();
+        const categoryStr = String(formData.category || formData.awardSubject || formData.subject || '').trim();
+
+        ctx.fillStyle = '#000000';
+        ctx.textAlign = 'left';
+        ctx.font = `${Math.round(9.5 * scaleX)}px "Times New Roman", serif`;
+        ctx.fillText(`Ref. No.: ${refSerialNo}`, leftX * scaleX, toCanvasY(curY));
+        ctx.fillText(`Date: ${dateFormatted}`, (leftX + 392.40) * scaleX, toCanvasY(curY));
+        curY -= 20;
+
+        ctx.font = `bold ${Math.round(11.5 * scaleX)}px "Times New Roman", serif`;
+        ctx.fillText('Greetings from Iconic Human Rights & Educational Organization (IHREO)!', leftX * scaleX, toCanvasY(curY));
+        curY -= 19;
+
+        ctx.fillText(`Dear ${fullNameStr},`, leftX * scaleX, toCanvasY(curY));
+        curY -= 14;
+
+        if (addressStr) {
+          ctx.font = `${Math.round(10.5 * scaleX)}px "Times New Roman", serif`;
+          for (const ap of addressStr.split(/\r?\n/)) {
+            for (const words of wrapLines(ap, maxW * scaleX)) {
+              ctx.fillText(words.join(' '), leftX * scaleX, toCanvasY(curY));
+              curY -= 13;
+            }
+          }
+          curY -= 6;
+        } else {
+          curY -= 7;
+        }
+
+        curY -= 2;
+        const subjectText = 'SUBJECT: OFFICIAL SELECTION FOR HONORARY DOCTORATE AWARD \u2013 2027';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#9B0000';
+        ctx.font = `bold ${Math.round(13.0 * scaleX)}px "Times New Roman", serif`;
+        const subjW = ctx.measureText(subjectText).width;
+        ctx.fillText(subjectText, pW / 2, toCanvasY(curY));
+        ctx.strokeStyle = '#9B0000';
+        ctx.lineWidth = 0.9 * scaleX;
+        ctx.beginPath();
+        ctx.moveTo((pW - subjW) / 2, toCanvasY(curY - 2.0));
+        ctx.lineTo((pW + subjW) / 2, toCanvasY(curY - 2.0));
+        ctx.stroke();
+        curY -= 24;
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#000000';
+        ctx.font = `${Math.round(11.5 * scaleX)}px "Times New Roman", serif`;
+        const bodyParagraphs = [
+          `It gives us immense pleasure to inform you that the Iconic Human Rights & Educational Organization (IHREO) has officially selected you as a distinguished recipient of the Honorary Doctorate Award \u2013 2027 in ${categoryStr}, in recognition of your outstanding contributions, professional achievements, dedication, and valuable work in the field of ${categoryStr}.`,
+          'Your commitment to justice, legal awareness, and the advancement of society reflects your dedication to upholding legal values and making a meaningful difference. This recognition celebrates your accomplishments and acknowledges your valuable contribution to your respective field.',
+          'The award will be presented during the Award Ceremony & Recognition Seminar scheduled for 21st February 2027 in New Delhi, India.',
+          'We cordially invite you to grace this prestigious occasion and receive this recognition in the presence of distinguished dignitaries and eminent personalities.',
+          'Please accept our heartfelt congratulations on your selection. We wish you continued success and excellence in all your future endeavours.'
+        ];
+        const spacePx = ctx.measureText(' ').width;
+        for (const para of bodyParagraphs) {
+          const lines = wrapLines(para, maxW * scaleX);
+          lines.forEach((words, idx) => {
+            const isLast = idx === lines.length - 1;
+            if (isLast || words.length <= 1) {
+              ctx.fillText(words.join(' '), leftX * scaleX, toCanvasY(curY));
+            } else {
+              const wordsW = words.reduce((acc, w) => acc + ctx.measureText(w).width, 0);
+              const gap = Math.max(spacePx, (maxW * scaleX - wordsW) / (words.length - 1));
+              let cx = leftX * scaleX;
+              for (const word of words) {
+                ctx.fillText(word, cx, toCanvasY(curY));
+                cx += ctx.measureText(word).width + gap;
+              }
+            }
+            curY -= 14.5;
+          });
+          curY -= 8.0;
+        }
+
+        ctx.fillText('With warm regards,', leftX * scaleX, toCanvasY(curY));
+        curY -= 14.5;
+        ctx.font = `bold ${Math.round(11.5 * scaleX)}px "Times New Roman", serif`;
+        ctx.fillText('ICONIC HUMAN RIGHTS & EDUCATIONAL ORGANIZATION (IHREO)', leftX * scaleX, toCanvasY(curY));
+        curY -= 13.5;
+        ctx.font = `italic ${Math.round(10.0 * scaleX)}px "Times New Roman", serif`;
+        ctx.fillText('Recognizing Excellence, Inspiring Change.', leftX * scaleX, toCanvasY(curY));
+        curY -= 18;
+
+        const pTopY = Math.max(curY, 120);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#787878';
+        ctx.font = `italic ${Math.round(8.0 * scaleX)}px Arial, Helvetica, sans-serif`;
+        ctx.fillText('[APPROVED AUTHORITY SIGNATURE IMAGE]', rightX * scaleX, toCanvasY(pTopY));
+
+        let sigY = pTopY - 12;
+        ctx.fillStyle = '#000000';
+        ctx.font = `${Math.round(8.5 * scaleX)}px "Times New Roman", serif`;
+        ctx.fillText('____________________________', rightX * scaleX, toCanvasY(sigY));
+        sigY -= 12;
+        ctx.font = `bold ${Math.round(8.5 * scaleX)}px "Times New Roman", serif`;
+        ctx.fillText('Authorised Signatory', rightX * scaleX, toCanvasY(sigY));
+        sigY -= 11;
+        ctx.font = `${Math.round(8.0 * scaleX)}px "Times New Roman", serif`;
+        ctx.fillText('IHREO', rightX * scaleX, toCanvasY(sigY));
       } else if (lowerId.includes('doctorate')) {
         const scaleX = pW / 595.28;
         const scaleY = pH / 841.89;
