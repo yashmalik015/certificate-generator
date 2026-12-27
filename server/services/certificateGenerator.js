@@ -1633,27 +1633,31 @@ const renderHonoraryDoctorateSelectionLetter = async (baseDoc, page, studentData
   });
   curY -= 18;
 
-  // 8. Lower-right Signature Block (ensure it never collides with footer line at y = 70)
+  // 8. Lower-right Signature Block (ensure it never collides with tagline above or footer line at y = 70)
   const sigImgPath = findTemplateFile('authorised-signatory', ['.png', '.jpg']) || findTemplateFile('authority-signature', ['.png', '.jpg']);
   const drawRightText = (txt, yPos, size, font, color) => {
     const tw = font.widthOfTextAtSize(txt, size);
     page.drawText(txt, { x: rightX - tw, y: yPos, size, font, color });
   };
+  const underlineTxt = '____________________________';
+  const underlineW = fontTimes.widthOfTextAtSize(underlineTxt, 8.5);
+  const sigCenterX = rightX - underlineW / 2;
 
   if (sigImgPath && fs.existsSync(sigImgPath)) {
     const sigBuf = fs.readFileSync(sigImgPath);
     const sigEmbedded = await embedImageBuffer(baseDoc, sigBuf);
     if (sigEmbedded) {
-      const targetH = 38;
+      const sigTopY = curY + 8; // 10pt below 'Recognizing Excellence, Inspiring Change.' baseline
+      const targetH = Math.max(36, Math.min(72, sigTopY - 114));
       const targetW = (sigEmbedded.width / sigEmbedded.height) * targetH;
-      const sigBottomY = Math.max(curY - targetH, 108);
+      const sigBottomY = sigTopY - targetH;
       page.drawImage(sigEmbedded, {
-        x: rightX - targetW,
+        x: sigCenterX - targetW / 2,
         y: sigBottomY,
         width: targetW,
         height: targetH
       });
-      curY = sigBottomY - 8;
+      curY = sigBottomY - 6;
     }
   } else {
     const placeholderTopY = Math.max(curY, 120);
@@ -1661,7 +1665,7 @@ const renderHonoraryDoctorateSelectionLetter = async (baseDoc, page, studentData
     curY = placeholderTopY - 12;
   }
 
-  drawRightText('____________________________', curY, 8.5, fontTimes, black);
+  drawRightText(underlineTxt, curY, 8.5, fontTimes, black);
   curY -= 12;
   drawRightText('Authorised Signatory', curY, 8.5, fontTimesBold, black);
   curY -= 11;
@@ -1903,14 +1907,19 @@ export const generateCertificate = async (studentData, templateId, customDomain)
           curY -= 18;
 
           ctx.textAlign = 'right';
+          ctx.font = `${Math.round(8.5 * scaleX)}px "Times New Roman", serif`;
+          const underlineTxt = '____________________________';
+          const underlineW = ctx.measureText(underlineTxt).width / scaleX;
+          const sigCenterX = rightX - underlineW / 2;
           const sigImgPath = findTemplateFile('authorised-signatory', ['.png', '.jpg']) || findTemplateFile('authority-signature', ['.png', '.jpg']);
           if (sigImgPath && fs.existsSync(sigImgPath)) {
             const sImg = await loadImage(sigImgPath);
-            const targetH = 38;
+            const sigTopY = curY + 8;
+            const targetH = Math.max(36, Math.min(72, sigTopY - 114));
             const targetW = (sImg.width / sImg.height) * targetH;
-            const sigBottomY = Math.max(curY - targetH, 108);
-            ctx.drawImage(sImg, (rightX - targetW) * scaleX, toCanvasY(sigBottomY + targetH), targetW * scaleX, targetH * scaleY);
-            curY = sigBottomY - 8;
+            const sigBottomY = sigTopY - targetH;
+            ctx.drawImage(sImg, (sigCenterX - targetW / 2) * scaleX, toCanvasY(sigBottomY + targetH), targetW * scaleX, targetH * scaleY);
+            curY = sigBottomY - 6;
           } else {
             const pTopY = Math.max(curY, 120);
             ctx.fillStyle = '#787878';
@@ -1921,7 +1930,7 @@ export const generateCertificate = async (studentData, templateId, customDomain)
 
           ctx.fillStyle = '#000000';
           ctx.font = `${Math.round(8.5 * scaleX)}px "Times New Roman", serif`;
-          ctx.fillText('____________________________', rightX * scaleX, toCanvasY(curY));
+          ctx.fillText(underlineTxt, rightX * scaleX, toCanvasY(curY));
           curY -= 12;
           ctx.font = `bold ${Math.round(8.5 * scaleX)}px "Times New Roman", serif`;
           ctx.fillText('Authorised Signatory', rightX * scaleX, toCanvasY(curY));

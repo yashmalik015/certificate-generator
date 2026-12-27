@@ -995,16 +995,26 @@ const StudentForm = () => {
         ctx.fillText('Recognizing Excellence, Inspiring Change.', leftX * scaleX, toCanvasY(curY));
         curY -= 18;
 
-        const pTopY = Math.max(curY, 120);
         ctx.textAlign = 'right';
-        ctx.fillStyle = '#787878';
-        ctx.font = `italic ${Math.round(8.0 * scaleX)}px Arial, Helvetica, sans-serif`;
-        ctx.fillText('[APPROVED AUTHORITY SIGNATURE IMAGE]', rightX * scaleX, toCanvasY(pTopY));
+        ctx.font = `${Math.round(8.5 * scaleX)}px "Times New Roman", serif`;
+        const underlineTxt = '____________________________';
+        const underlineW = ctx.measureText(underlineTxt).width / scaleX;
+        const sigCenterX = rightX - underlineW / 2;
+        const sigTopY = curY + 8;
+        const targetH = Math.max(36, Math.min(72, sigTopY - 114));
+        const sigBottomY = sigTopY - targetH;
 
-        let sigY = pTopY - 12;
+        const sigImg = new Image();
+        sigImg.onload = () => {
+          const targetW = (sigImg.width / sigImg.height) * targetH;
+          ctx.drawImage(sigImg, (sigCenterX - targetW / 2) * scaleX, toCanvasY(sigBottomY + targetH), targetW * scaleX, targetH * scaleY);
+        };
+        sigImg.src = '/assets/certificate-templates/authorised-signatory.png';
+
+        let sigY = sigBottomY - 6;
         ctx.fillStyle = '#000000';
         ctx.font = `${Math.round(8.5 * scaleX)}px "Times New Roman", serif`;
-        ctx.fillText('____________________________', rightX * scaleX, toCanvasY(sigY));
+        ctx.fillText(underlineTxt, rightX * scaleX, toCanvasY(sigY));
         sigY -= 12;
         ctx.font = `bold ${Math.round(8.5 * scaleX)}px "Times New Roman", serif`;
         ctx.fillText('Authorised Signatory', rightX * scaleX, toCanvasY(sigY));
