@@ -89,9 +89,9 @@ const StudentsList = () => {
     }
   };
 
-  const handleDownloadCert = (studentId, templateId) => {
+  const handleDownloadCert = (studentId, templateId, format = 'pdf') => {
     const token = localStorage.getItem('wcaeo_token');
-    const downloadUrl = `/api/students/${studentId}/certificate/${encodeURIComponent(templateId)}/download?token=${token}&format=pdf`;
+    const downloadUrl = `/api/students/${studentId}/certificate/${encodeURIComponent(templateId)}/download?token=${token}&format=${format}`;
     window.open(downloadUrl, '_blank');
   };
 
@@ -281,14 +281,23 @@ const StudentsList = () => {
                       {/* Certificate & Document download buttons */}
                       <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                         {student.certificateTemplateIds?.map((tid) => (
-                          <button
-                            key={tid}
-                            className="btn-cert-download"
-                            onClick={() => handleDownloadCert(student._id, tid)}
-                            title={`Download PDF for ${tid}`}
-                          >
-                            <Download size={12} /> {getShortTemplateLabel(tid)}
-                          </button>
+                          <div key={tid} style={{ display: 'inline-flex', gap: '4px', alignItems: 'center' }}>
+                            <button
+                              className="btn-cert-download"
+                              onClick={() => handleDownloadCert(student._id, tid, 'pdf')}
+                              title={`Download PDF for ${tid}`}
+                            >
+                              <Download size={12} /> {getShortTemplateLabel(tid)} PDF
+                            </button>
+                            <button
+                              className="btn-cert-download"
+                              onClick={() => handleDownloadCert(student._id, tid, 'png')}
+                              title={`Download 300-DPI PNG for ${tid}`}
+                              style={{ paddingLeft: '7px', paddingRight: '7px' }}
+                            >
+                              PNG
+                            </button>
+                          </div>
                         ))}
                         {/* Universal documents if not already in certificateTemplateIds */}
                         {!student.certificateTemplateIds?.includes('universal-id-card') && (

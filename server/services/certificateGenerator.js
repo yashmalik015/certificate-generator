@@ -1032,71 +1032,41 @@ const renderAryaBhushan = async (baseDoc, page, studentData, customDomain) => {
   });
 };
 
-// ── 4. Render Rashtriya Padma Shree Samman ────────────────────────────────
-const renderRashtriyaPadmaShree = async (baseDoc, page, studentData, customDomain) => {
+// ── 4. Render Rashtriya Padma Shree Samman (Updated Design: Name + Issue Date) ──
+const renderRashtriyaPadmaShree = async (baseDoc, page, studentData) => {
   const { width: pW } = page.getSize();
-  const fontHelv = await baseDoc.embedFont(StandardFonts.Helvetica);
   const fontTimesBold = await baseDoc.embedFont(StandardFonts.TimesRomanBold);
 
-  const cinNo = studentData.cin_no || 'U85499DL2025NPL459383';
-  const licenceNo = studentData.licence_no || '176566';
-  const regNo = studentData.reg_no || '459383';
-
-  // Format serial number
-  let rawSlNo = studentData.serial_no || studentData.refno || '459383/IHREO0218';
-  let formattedSlNo = String(rawSlNo).trim();
-  if (!formattedSlNo.includes('459383') && !formattedSlNo.includes('/')) {
-    formattedSlNo = `459383/${formattedSlNo}`;
-  }
-
-  // Certificate number for QR code verification
-  const cleanCertNo = String(studentData.certificateNumber || formattedSlNo.replace('IHREO/', 'IHREO/CERT/') || 'IHREO/CERT/2026/0218').replace(/WCAEO/gi, 'IHREO');
-
-  // 1. Top Left 4 Lines (exact vector coordinates from reference PDF)
-  const fontSize = 10.86;
-  const textColor = rgb(0.08, 0.08, 0.08);
-
-  page.drawText(`CIN NO:- ${cinNo}`, { x: 46.51, y: 779.08, size: fontSize, font: fontHelv, color: textColor });
-  page.drawText(`Licence No:- ${licenceNo}`, { x: 46.51, y: 766.92, size: fontSize, font: fontHelv, color: textColor });
-  page.drawText(`Sl. No. ${formattedSlNo}`, { x: 46.51, y: 754.76, size: fontSize, font: fontHelv, color: textColor });
-  page.drawText(`Reg No. ${regNo}`, { x: 46.51, y: 742.60, size: fontSize, font: fontHelv, color: textColor });
-
-  // 2. Right-side Dynamic QR Code (x: 509.10, y: 663.20, width: 54.24, height: 54.24)
-  try {
-    const domain = resolveAppDomain(customDomain);
-    const verifyUrl = `${domain}/verify?cert=${encodeURIComponent(cleanCertNo)}`;
-    const qrBuf = await QRCode.toBuffer(verifyUrl, { type: 'png', margin: 1, width: 220, errorCorrectionLevel: 'M' });
-    const qrImg = await baseDoc.embedPng(qrBuf);
-    page.drawImage(qrImg, {
-      x: 509.10,
-      y: 663.20,
-      width: 54.24,
-      height: 54.24
-    });
-  } catch (qrErr) {
-    console.warn('QR code generation warning:', qrErr.message);
-  }
-
-  // 3. Recipient Photo inside original rounded rectangular gold frame
-  await renderPhotoWithNativeClip(baseDoc, page, studentData, PHOTO_CONFIGS['rashtriya-padma-shree-samman']);
-
-  // 4. Recipient Name: dynamic dark red, centered at pW / 2, y: 331.56
-  const redColor = rgb(0.40, 0.0, 0.0); // #660000 / deep dark red
+  // 1. Dynamic Recipient Name inside central laurel watermark (#771003 burgundy bold serif)
+  const nameColor = rgb(119 / 255, 16 / 255, 3 / 255);
   const nameStr = String(studentData.fullName || studentData.full_name || 'Recipient Name').trim();
-  let nameSize = 25.5;
-  while (nameSize > 12 && fontTimesBold.widthOfTextAtSize(nameStr, nameSize) > 280) {
+  let nameSize = 22.0;
+  while (nameSize > 10.5 && fontTimesBold.widthOfTextAtSize(nameStr, nameSize) > 355) {
     nameSize -= 0.5;
   }
   const nameW = fontTimesBold.widthOfTextAtSize(nameStr, nameSize);
   page.drawText(nameStr, {
     x: (pW - nameW) / 2,
-    y: 331.56,
+    y: 460.7 - 0.33 * nameSize,
     size: nameSize,
     font: fontTimesBold,
-    color: redColor
+    color: nameColor
   });
 
-  // Note: Reference certificate has NO Date of Issue field.
+  // 2. Dynamic Date of Issue: "Date of Issue: DD-MM-YYYY" immediately above lower gold lotus divider
+  const rawDate = studentData.letterIssuedAt || studentData.issue_date || new Date();
+  const dateFormatted = formatIssueDate(rawDate, 'DD-MM-YYYY');
+  const dateStr = `Date of Issue: ${dateFormatted}`;
+  const dateColor = rgb(89 / 255, 72 / 255, 44 / 255);
+  const dateSize = 10.25;
+  const dateW = fontTimesBold.widthOfTextAtSize(dateStr, dateSize);
+  page.drawText(dateStr, {
+    x: (pW - dateW) / 2,
+    y: 143.5,
+    size: dateSize,
+    font: fontTimesBold,
+    color: dateColor
+  });
 };
 
 // ── 4b. Render Rashtriya Gaurav Ratan Samman ──────────────────────────────
@@ -2253,54 +2223,29 @@ export const generateCertificate = async (studentData, templateId, customDomain)
           const ctx = canvas.getContext('2d');
           ctx.drawImage(bgImg, 0, 0);
 
-          const scaleX = bgImg.width / 597.2954;
-          const scaleY = bgImg.height / 843.896;
+          const scaleX = bgImg.width / 595.28;
+          const scaleY = bgImg.height / 841.89;
 
-          const cinNo = studentData.cin_no || 'U85499DL2025NPL459383';
-          const licNo = studentData.licence_no || '176566';
-          const regNo = studentData.reg_no || '459383';
-          let rawSlNo = studentData.serial_no || studentData.refno || '459383/IHREO0218';
-          let formattedSlNo = String(rawSlNo).trim();
-          if (!formattedSlNo.includes('459383') && !formattedSlNo.includes('/')) {
-            formattedSlNo = `459383/${formattedSlNo}`;
-          }
-
-          // Top Left 4 Lines
-          ctx.fillStyle = '#111827';
-          const fontSizePx = Math.round(10.86 * scaleX);
-          ctx.font = `${fontSizePx}px Arial, Helvetica, sans-serif`;
-          ctx.textAlign = 'left';
-          ctx.fillText(`CIN NO:- ${cinNo}`, 46.51 * scaleX, (843.896 - 779.08) * scaleY);
-          ctx.fillText(`Licence No:- ${licNo}`, 46.51 * scaleX, (843.896 - 766.92) * scaleY);
-          ctx.fillText(`Sl. No. ${formattedSlNo}`, 46.51 * scaleX, (843.896 - 754.76) * scaleY);
-          ctx.fillText(`Reg No. ${regNo}`, 46.51 * scaleX, (843.896 - 742.60) * scaleY);
-
-          // Right-side QR Code
-          const cleanCertNo = String(studentData.certificateNumber || formattedSlNo.replace('IHREO/', 'IHREO/CERT/') || 'IHREO/CERT/2026/0218').replace(/WCAEO/gi, 'IHREO');
-          const domain = resolveAppDomain(customDomain);
-          const verifyUrl = `${domain}/verify?cert=${encodeURIComponent(cleanCertNo)}`;
-          const qrBuf = await QRCode.toBuffer(verifyUrl, { margin: 1, width: Math.round(54.24 * scaleX) });
-          const qrImg = await loadImage(qrBuf);
-          ctx.drawImage(qrImg, 509.10 * scaleX, (843.896 - 663.20 - 54.24) * scaleY, 54.24 * scaleX, 54.24 * scaleY);
-
-          // Recipient Photo inside original rounded gold frame
-          const rawBuf = await getPhotoBuffer(studentData.photoUrl || studentData.recipient_photo || studentData.photo || studentData.image);
-          if (rawBuf) {
-            const photo = await loadImage(rawBuf);
-            renderPhotoOnCanvas(ctx, photo, PHOTO_CONFIGS['rashtriya-padma-shree-samman'], scaleX, scaleY, 843.896, studentData.focalPoint);
-          }
-
-          // Recipient Name with controlled scaling
+          // Recipient Name inside central laurel watermark (#771003 burgundy bold serif)
           const nameStr = String(studentData.fullName || studentData.full_name || 'Recipient Name').trim();
           ctx.textAlign = 'center';
-          let namePx = Math.round(25.5 * scaleX);
-          ctx.font = `bold ${namePx}px "Times New Roman", serif`;
-          while (namePx > Math.round(11 * scaleX) && ctx.measureText(nameStr).width > 280 * scaleX) {
-            namePx -= 1;
-            ctx.font = `bold ${namePx}px "Times New Roman", serif`;
+          ctx.textBaseline = 'alphabetic';
+          let nameSize = 22.0;
+          ctx.font = `bold ${nameSize * scaleX}px "Times New Roman", serif`;
+          while (nameSize > 10.5 && ctx.measureText(nameStr).width > 355 * scaleX) {
+            nameSize -= 0.5;
+            ctx.font = `bold ${nameSize * scaleX}px "Times New Roman", serif`;
           }
-          ctx.fillStyle = '#660000';
-          ctx.fillText(nameStr, bgImg.width / 2, (843.896 - 331.56) * scaleY);
+          ctx.fillStyle = '#771003';
+          const nameY = 841.89 - (460.7 - 0.33 * nameSize);
+          ctx.fillText(nameStr, bgImg.width / 2, nameY * scaleY);
+
+          // Date of Issue: "Date of Issue: DD-MM-YYYY" immediately above lower gold lotus divider
+          const rawDate = studentData.letterIssuedAt || studentData.issue_date || new Date();
+          const dateFormatted = formatIssueDate(rawDate, 'DD-MM-YYYY');
+          ctx.font = `bold ${10.25 * scaleX}px "Times New Roman", serif`;
+          ctx.fillStyle = '#59482c';
+          ctx.fillText(`Date of Issue: ${dateFormatted}`, bgImg.width / 2, (841.89 - 143.5) * scaleY);
 
           fs.writeFileSync(pngPath, canvas.toBuffer('image/png'));
         } else if (isPadma) {

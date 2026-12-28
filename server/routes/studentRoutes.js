@@ -174,16 +174,25 @@ router.post('/', authMiddleware, async (req, res) => {
       letterIssuedAt: req.body.letterIssuedAt || new Date()
     };
 
-    if (!studentData.fullName || !studentData.category || !studentData.photoUrl || !studentData.eventId || !studentData.subjectId) {
-      return res.status(400).json({ error: 'Missing required student fields (fullName, category, photoUrl, eventId, subjectId).' });
-    }
-
     let templatesToRun = studentData.certificateTemplateIds;
     if (typeof templatesToRun === 'string') {
       templatesToRun = [templatesToRun];
     }
     if (!templatesToRun || !Array.isArray(templatesToRun) || templatesToRun.length === 0) {
       return res.status(400).json({ error: 'At least one certificate template must be selected.' });
+    }
+
+    const templateRequiresPhoto = (tid) => {
+      const lower = String(tid || '').toLowerCase();
+      if (lower.includes('appreciation')) return false;
+      if (lower.includes('selection letter') || (lower.includes('doctorate') && lower.includes('letter'))) return false;
+      if (lower.includes('shree') || (lower.includes('rashtriya') && lower.includes('padma'))) return false;
+      return true;
+    };
+    const requiresPhoto = templatesToRun.some(templateRequiresPhoto);
+
+    if (!studentData.fullName || !studentData.category || (requiresPhoto && !studentData.photoUrl) || !studentData.eventId || !studentData.subjectId) {
+      return res.status(400).json({ error: 'Missing required student fields (fullName, category, eventId, subjectId, and photo when required).' });
     }
 
     let newStudent = null;

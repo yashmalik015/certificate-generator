@@ -32,7 +32,7 @@ const studentSchema = new mongoose.Schema(
     eventId: { type: mongoose.Schema.Types.Mixed, ref: 'Event', required: true },
     subjectId: { type: mongoose.Schema.Types.Mixed, ref: 'Subject', required: true },
     certificateTemplateIds: [{ type: String, required: true }],
-    photoUrl: { type: String, required: true },
+    photoUrl: { type: String, default: '' },
     status: { type: String, enum: ['Active', 'Inactive'], default: 'Active' },
     mailSent: { type: Boolean, default: false },
     generatedCertificateUrls: [generatedCertSchema]

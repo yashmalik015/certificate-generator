@@ -1,68 +1,29 @@
 {
+  "page": {
+    "width": 595.28,
+    "height": 841.89,
+    "orientation": "portrait"
+  },
   "fields": {
-    "cin_no": {
-      "x": 46.51,
-      "y": 779.08,
-      "fontSize": 10.86,
-      "align": "left",
-      "color": "#111827",
-      "font": "regular"
-    },
-    "licence_no": {
-      "x": 46.51,
-      "y": 766.92,
-      "fontSize": 10.86,
-      "align": "left",
-      "color": "#111827",
-      "font": "regular"
-    },
-    "serial_no": {
-      "x": 46.51,
-      "y": 754.76,
-      "fontSize": 10.86,
-      "align": "left",
-      "color": "#111827",
-      "font": "regular"
-    },
-    "reg_no": {
-      "x": 46.51,
-      "y": 742.6,
-      "fontSize": 10.86,
-      "align": "left",
-      "color": "#111827",
-      "font": "regular"
-    },
     "fullName": {
-      "x": 298.65,
-      "y": 331.56,
-      "fontSize": 25.5,
+      "x": 297.64,
+      "y": 453.44,
+      "fontSize": 22.0,
+      "minFontSize": 10.5,
+      "maxWidth": 355,
       "align": "center",
-      "color": "#660000",
+      "color": "#771003",
       "font": "bold"
+    },
+    "issueDate": {
+      "x": 297.64,
+      "y": 143.5,
+      "fontSize": 10.25,
+      "align": "center",
+      "color": "#59482c",
+      "font": "bold",
+      "format": "DD-MM-YYYY",
+      "prefix": "Date of Issue: "
     }
-  },
-  "photo": {
-    "x": 244.2086,
-    "y": 379.317,
-    "width": 108.8561,
-    "height": 115.6578,
-    "borderRadius": 11.8389,
-    "borderWidth": 2.0001,
-    "borderColor": "#754805",
-    "innerX": 245.2087,
-    "innerY": 380.3171,
-    "innerWidth": 106.8559,
-    "innerHeight": 113.6576,
-    "cornerRadius": 10.8388,
-    "frameX": 244.2086,
-    "frameY": 379.317,
-    "frameWidth": 108.8561,
-    "frameHeight": 115.6578,
-    "frameRadius": 11.8389
-  },
-  "qrCode": {
-    "x": 509.1,
-    "y": 663.2,
-    "size": 54.24
   }
 }

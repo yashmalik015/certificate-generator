@@ -19,6 +19,14 @@ const DEFAULT_CERTIFICATE_TEMPLATES = [
   { id: 'universal-id-card', label: 'Universal ID Card', category: 'Identity Card', previewUrl: '/assets/certificate-templates/universal-id-card.png' }
 ];
 
+const templateRequiresPhoto = (tid) => {
+  const lower = String(tid || '').toLowerCase();
+  if (lower.includes('appreciation')) return false;
+  if (lower.includes('selection letter') || (lower.includes('doctorate') && lower.includes('letter'))) return false;
+  if (lower.includes('shree') || (lower.includes('rashtriya') && lower.includes('padma'))) return false;
+  return true;
+};
+
 const StudentForm = () => {
   const { id } = useParams();
   const isEdit = Boolean(id);
@@ -749,40 +757,25 @@ const StudentForm = () => {
         ctx.fillStyle = '#111827';
         ctx.fillText(`Date of Issue : ${dateFormatted}`, 286.36 * scaleX, (843.920 - 130.00) * scaleY);
       } else if (lowerId.includes('shree') || (lowerId.includes('rashtriya') && lowerId.includes('padma'))) {
-        const scaleX = pW / 597.2954;
-        const scaleY = pH / 843.896;
-
-        const cinNo = formData.cin_no || 'U85499DL2025NPL459383';
-        const licNo = formData.licence_no || '176566';
-        const slNo = formData.serial_no || (formData.refno ? (formData.refno.includes('459383') ? formData.refno : `459383/${formData.refno.replace(/^IHREO\/?/, 'IHREO')}`) : '459383/IHREO0218');
-        const regNo = formData.reg_no || '459383';
-
-        ctx.fillStyle = '#111827';
-        ctx.font = `${Math.round(10.86 * scaleX)}px Arial, Helvetica, sans-serif`;
-        ctx.textAlign = 'left';
-        ctx.fillText(`CIN NO:- ${cinNo}`, 46.51 * scaleX, (843.896 - 779.08) * scaleY);
-        ctx.fillText(`Licence No:- ${licNo}`, 46.51 * scaleX, (843.896 - 766.92) * scaleY);
-        ctx.fillText(`Sl. No. ${slNo}`, 46.51 * scaleX, (843.896 - 754.76) * scaleY);
-        ctx.fillText(`Reg No. ${regNo}`, 46.51 * scaleX, (843.896 - 742.60) * scaleY);
-
-        if (formData.photoUrl) {
-          const pImg = new Image();
-          pImg.onload = () => {
-            renderPhotoOnCanvas(ctx, pImg, PHOTO_CONFIGS['rashtriya-padma-shree-samman'], scaleX, scaleY, 843.896, formData.focalPoint);
-          };
-          pImg.src = formData.photoUrl;
-        }
+        const scaleX = pW / 595.28;
+        const scaleY = pH / 841.89;
 
         const rawName = formData.fullName || 'Recipient Full Name';
         ctx.textAlign = 'center';
-        let namePx = Math.round(25.5 * scaleX);
-        ctx.font = `bold ${namePx}px "Times New Roman", serif`;
-        while (namePx > Math.round(11 * scaleX) && ctx.measureText(rawName).width > 280 * scaleX) {
-          namePx -= 1;
-          ctx.font = `bold ${namePx}px "Times New Roman", serif`;
+        ctx.textBaseline = 'alphabetic';
+        let nameSize = 22.0;
+        ctx.font = `bold ${nameSize * scaleX}px "Times New Roman", serif`;
+        while (nameSize > 10.5 && ctx.measureText(rawName).width > 355 * scaleX) {
+          nameSize -= 0.5;
+          ctx.font = `bold ${nameSize * scaleX}px "Times New Roman", serif`;
         }
-        ctx.fillStyle = '#660000';
-        ctx.fillText(rawName, pW / 2, (843.896 - 331.56) * scaleY);
+        ctx.fillStyle = '#771003';
+        const nameY = 841.89 - (460.7 - 0.33 * nameSize);
+        ctx.fillText(rawName, pW / 2, nameY * scaleY);
+
+        ctx.font = `bold ${10.25 * scaleX}px "Times New Roman", serif`;
+        ctx.fillStyle = '#59482c';
+        ctx.fillText(`Date of Issue: ${dateFormatted}`, pW / 2, (841.89 - 143.5) * scaleY);
       } else if (lowerId.includes('padma')) {
         const scaleX = pW / 597.20;
         const scaleY = pH / 843.92;
@@ -1160,24 +1153,32 @@ const StudentForm = () => {
     setError('');
     setSuccess('');
 
+    const requiresPhoto = (formData.certificateTemplateIds || []).some(templateRequiresPhoto);
+    const isPadmaShreeOnly = formData.certificateTemplateIds && formData.certificateTemplateIds.length > 0 && formData.certificateTemplateIds.every(tid => {
+      const l = String(tid).toLowerCase();
+      return l.includes('shree') || (l.includes('rashtriya') && l.includes('padma'));
+    });
+
     if (!formData.fullName?.trim()) return setError('Full Name is required.');
-    if (!formData.category?.trim()) return setError('Category is required.');
-    const isAppreciationOnly = formData.certificateTemplateIds && formData.certificateTemplateIds.length > 0 && formData.certificateTemplateIds.every(tid => String(tid).toLowerCase().includes('appreciation'));
-    if (!formData.photoUrl && !isAppreciationOnly) return setError('Recipient photo upload is required.');
+    const resolvedCategory = formData.category?.trim() || (isPadmaShreeOnly ? 'Excellence in Consciousness & Human Transformation' : '');
+    if (!resolvedCategory) return setError('Category is required.');
+    if (!formData.photoUrl && requiresPhoto) return setError('Recipient photo upload is required.');
     if (!formData.eventId) return setError('Event selection is required.');
     if (!formData.subjectId) return setError('Subject selection is required.');
     if (!formData.certificateTemplateIds || formData.certificateTemplateIds.length === 0) {
       return setError('At least one Certificate Template must be selected.');
     }
 
+    const payloadToSave = { ...formData, category: resolvedCategory };
+
     setLoading(true);
     try {
       if (isEdit) {
-        await api.put(`/students/${id}`, formData);
+        await api.put(`/students/${id}`, payloadToSave);
         setSuccess('Student record updated and certificates regenerated successfully!');
         setTimeout(() => navigate('/superpanel/students'), 1200);
       } else {
-        await api.post('/students', formData);
+        await api.post('/students', payloadToSave);
         setSuccess('Student record created and certificates generated successfully!');
 
         if (createAnother) {
@@ -1555,7 +1556,12 @@ const StudentForm = () => {
 
           {/* Photo Upload */}
           <div className="form-group full-width">
-            <label className="form-label">Recipient Photo <span className="required">*</span></label>
+            <label className="form-label">
+              Recipient Photo{' '}
+              {(formData.certificateTemplateIds || []).some(templateRequiresPhoto)
+                ? <span className="required">*</span>
+                : <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 400 }}>(Optional for selected template)</span>}
+            </label>
             <div className="photo-upload-box" onClick={() => document.getElementById('photo-file-input').click()}>
               <Upload size={24} style={{ color: 'var(--primary-accent)', marginBottom: '8px' }} />
               <p style={{ fontSize: '14px', fontWeight: 600 }}>Click or Drag photo here to upload</p>
