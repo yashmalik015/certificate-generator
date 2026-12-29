@@ -720,8 +720,17 @@ const findTemplateFile = (baseName, extensions = ['.pdf', '.png', '.jpg']) => {
 
 // ── Format Date Helper ───────────────────────────────────────────────────────
 const formatIssueDate = (dateVal, format = 'DD-MM-YYYY') => {
-  const d = dateVal ? new Date(dateVal) : new Date();
-  if (isNaN(d.getTime())) return String(dateVal || '');
+  let d = new Date();
+  if (dateVal) {
+    const str = String(dateVal).trim();
+    const dmy = /^(\d{2})[-/](\d{2})[-/](\d{4})$/.exec(str);
+    if (dmy) {
+      d = new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]));
+    } else {
+      const parsed = new Date(str);
+      if (!isNaN(parsed.getTime())) d = parsed;
+    }
+  }
   const day = String(d.getDate()).padStart(2, '0');
   const month = String(d.getMonth() + 1).padStart(2, '0');
   const year = d.getFullYear();

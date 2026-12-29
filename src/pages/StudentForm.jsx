@@ -172,10 +172,16 @@ const StudentForm = () => {
   const handleTemplateToggle = (templateId) => {
     setFormData((prev) => {
       const current = Array.isArray(prev.certificateTemplateIds) ? prev.certificateTemplateIds : [];
-      const updated = current.includes(templateId)
-        ? current.filter((t) => t !== templateId)
-        : [...current, templateId];
-      return { ...prev, certificateTemplateIds: updated };
+      const isAdding = !current.includes(templateId);
+      const updated = isAdding
+        ? [...current, templateId]
+        : current.filter((t) => t !== templateId);
+      const lowerTid = String(templateId || '').toLowerCase();
+      const isPadmaShree = lowerTid.includes('shree') || (lowerTid.includes('rashtriya') && lowerTid.includes('padma'));
+      const nextCategory = (isAdding && isPadmaShree && !String(prev.category || '').trim())
+        ? 'Excellence in Consciousness & Human Transformation'
+        : prev.category;
+      return { ...prev, certificateTemplateIds: updated, category: nextCategory };
     });
   };
 
@@ -488,9 +494,12 @@ const StudentForm = () => {
       const pH = canvas.height;
       const name = (formData.fullName || 'Recipient Full Name').toUpperCase();
       const category = formData.category || 'For Outstanding Distinction & Excellence';
-      const dateFormatted = formData.letterIssuedAt
-        ? formData.letterIssuedAt.split('-').reverse().join('-')
-        : new Date().toISOString().split('T')[0].split('-').reverse().join('-');
+      const dateFormatted = (() => {
+        const raw = formData.letterIssuedAt ? String(formData.letterIssuedAt).trim().split('T')[0] : '';
+        if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw.split('-').reverse().join('-');
+        if (/^\d{2}-\d{2}-\d{4}$/.test(raw)) return raw;
+        return new Date().toISOString().split('T')[0].split('-').reverse().join('-');
+      })();
 
       const lowerId = String(previewingTemplate.id || '').toLowerCase();
 
