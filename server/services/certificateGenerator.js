@@ -392,17 +392,17 @@ export const PHOTO_CONFIGS = {
     borderColor: '#754805'
   },
   'rashtriya-padma-shree-samman': {
-    innerX: 254.54,
-    innerY: 440.20,
-    innerWidth: 86.20,
-    innerHeight: 91.70,
-    cornerRadius: 9.0,
-    frameX: 253.54,
-    frameY: 439.20,
-    frameWidth: 88.20,
-    frameHeight: 93.70,
-    frameRadius: 10.0,
-    borderWidth: 2.0,
+    innerX: 266.34,
+    innerY: 438.10,
+    innerWidth: 62.70,
+    innerHeight: 66.70,
+    cornerRadius: 7.5,
+    frameX: 265.44,
+    frameY: 437.20,
+    frameWidth: 64.50,
+    frameHeight: 68.50,
+    frameRadius: 8.5,
+    borderWidth: 1.8,
     borderColor: '#754805'
   },
   'bhartiya-padma-bhushan-samman': {
@@ -1041,10 +1041,11 @@ const renderAryaBhushan = async (baseDoc, page, studentData, customDomain) => {
   });
 };
 
-// ── 4. Render Rashtriya Padma Shree Samman (v4 Background + Photo, IDs, QR, Name & Issue Date) ──
+// ── 4. Render Rashtriya Padma Shree Samman (v4 Background + Presented By, Photo, IDs, QR, Name & Issue Date) ──
 const renderRashtriyaPadmaShree = async (baseDoc, page, studentData, customDomain) => {
   const { width: pW } = page.getSize();
   const fontHelv = await baseDoc.embedFont(StandardFonts.Helvetica);
+  const fontTimes = await baseDoc.embedFont(StandardFonts.TimesRoman);
   const fontTimesBold = await baseDoc.embedFont(StandardFonts.TimesRomanBold);
 
   const cinNo = studentData.cin_no || 'U85499DL2025NPL459383';
@@ -1083,10 +1084,20 @@ const renderRashtriyaPadmaShree = async (baseDoc, page, studentData, customDomai
     console.warn('QR code generation warning:', qrErr.message);
   }
 
-  // 3. Recipient Photo inside rounded gold frame (#754805) in upper laurel bay
+  // 3. Static "Presented By / The Iconic Human Rights Educational Organisation / Registered by..." block
+  const brandBlue = rgb(19 / 255, 87 / 255, 132 / 255); // #135784 matching template blue ink
+  const drawCenteredBlue = (txt, yPos, size, font) => {
+    const tw = font.widthOfTextAtSize(txt, size);
+    page.drawText(txt, { x: (pW - tw) / 2, y: yPos, size, font, color: brandBlue });
+  };
+  drawCenteredBlue('Presented By', 536.0, 9.0, fontTimes);
+  drawCenteredBlue('The Iconic Human Rights Educational Organisation', 523.0, 12.0, fontTimesBold);
+  drawCenteredBlue('Registered by Ministry of Corporate Affairs, Government of India', 512.0, 8.8, fontTimes);
+
+  // 4. Recipient Photo inside rounded gold frame (#754805) cleanly below "Presented By" block
   await renderPhotoWithNativeClip(baseDoc, page, studentData, PHOTO_CONFIGS['rashtriya-padma-shree-samman']);
 
-  // 4. Dynamic Recipient Name in lower laurel bay (#771003 burgundy bold serif)
+  // 5. Dynamic Recipient Name in lower laurel bay (#771003 burgundy bold serif)
   const nameColor = rgb(119 / 255, 16 / 255, 3 / 255);
   const nameStr = String(studentData.fullName || studentData.full_name || 'Recipient Name').trim();
   let nameSize = 22.0;
@@ -1102,7 +1113,7 @@ const renderRashtriyaPadmaShree = async (baseDoc, page, studentData, customDomai
     color: nameColor
   });
 
-  // 5. Dynamic Date of Issue: "Date of Issue: DD-MM-YYYY" immediately above lower gold lotus divider
+  // 6. Dynamic Date of Issue: "Date of Issue: DD-MM-YYYY" immediately above lower gold lotus divider
   const rawDate = studentData.letterIssuedAt || studentData.issue_date || new Date();
   const dateFormatted = formatIssueDate(rawDate, 'DD-MM-YYYY');
   const dateStr = `Date of Issue: ${dateFormatted}`;
@@ -2301,6 +2312,17 @@ export const generateCertificate = async (studentData, templateId, customDomain)
           const qrBuf = await QRCode.toBuffer(verifyUrl, { margin: 1, width: Math.round(55.0 * scaleX) });
           const qrImg = await loadImage(qrBuf);
           ctx.drawImage(qrImg, 508.0 * scaleX, (841.89 - 660.0 - 55.0) * scaleY, 55.0 * scaleX, 55.0 * scaleY);
+
+          // Static "Presented By / The Iconic Human Rights Educational Organisation / Registered by..." block
+          ctx.fillStyle = '#135784';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'alphabetic';
+          ctx.font = `${9.0 * scaleX}px "Times New Roman", serif`;
+          ctx.fillText('Presented By', bgImg.width / 2, (841.89 - 536.0) * scaleY);
+          ctx.font = `bold ${12.0 * scaleX}px "Times New Roman", serif`;
+          ctx.fillText('The Iconic Human Rights Educational Organisation', bgImg.width / 2, (841.89 - 523.0) * scaleY);
+          ctx.font = `${8.8 * scaleX}px "Times New Roman", serif`;
+          ctx.fillText('Registered by Ministry of Corporate Affairs, Government of India', bgImg.width / 2, (841.89 - 512.0) * scaleY);
 
           // Recipient Photo inside rounded gold frame (#754805)
           const rawBuf = await getPhotoBuffer(studentData.photoUrl || studentData.recipient_photo || studentData.photo || studentData.image);

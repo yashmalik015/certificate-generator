@@ -342,17 +342,17 @@ const StudentForm = () => {
         borderColor: '#754805'
       },
       'rashtriya-padma-shree-samman': {
-        innerX: 254.54,
-        innerY: 440.20,
-        innerWidth: 86.20,
-        innerHeight: 91.70,
-        cornerRadius: 9.0,
-        frameX: 253.54,
-        frameY: 439.20,
-        frameWidth: 88.20,
-        frameHeight: 93.70,
-        frameRadius: 10.0,
-        borderWidth: 2.0,
+        innerX: 266.34,
+        innerY: 438.10,
+        innerWidth: 62.70,
+        innerHeight: 66.70,
+        cornerRadius: 7.5,
+        frameX: 265.44,
+        frameY: 437.20,
+        frameWidth: 64.50,
+        frameHeight: 68.50,
+        frameRadius: 8.5,
+        borderWidth: 1.8,
         borderColor: '#754805'
       },
       'bhartiya-padma-bhushan-samman': {
@@ -793,6 +793,16 @@ const StudentForm = () => {
             qImg.src = qrDataUrl;
           })
           .catch(() => {});
+
+        ctx.fillStyle = '#135784';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        ctx.font = `${9.0 * scaleX}px "Times New Roman", serif`;
+        ctx.fillText('Presented By', pW / 2, (841.89 - 536.0) * scaleY);
+        ctx.font = `bold ${12.0 * scaleX}px "Times New Roman", serif`;
+        ctx.fillText('The Iconic Human Rights Educational Organisation', pW / 2, (841.89 - 523.0) * scaleY);
+        ctx.font = `${8.8 * scaleX}px "Times New Roman", serif`;
+        ctx.fillText('Registered by Ministry of Corporate Affairs, Government of India', pW / 2, (841.89 - 512.0) * scaleY);
 
         if (formData.photoUrl) {
           const pImg = new Image();
