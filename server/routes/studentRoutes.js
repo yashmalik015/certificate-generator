@@ -186,7 +186,6 @@ router.post('/', authMiddleware, async (req, res) => {
       const lower = String(tid || '').toLowerCase();
       if (lower.includes('appreciation')) return false;
       if (lower.includes('selection letter') || (lower.includes('doctorate') && lower.includes('letter'))) return false;
-      if (lower.includes('shree') || (lower.includes('rashtriya') && lower.includes('padma'))) return false;
       return true;
     };
     const requiresPhoto = templatesToRun.some(templateRequiresPhoto);

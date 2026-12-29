@@ -23,7 +23,6 @@ const templateRequiresPhoto = (tid) => {
   const lower = String(tid || '').toLowerCase();
   if (lower.includes('appreciation')) return false;
   if (lower.includes('selection letter') || (lower.includes('doctorate') && lower.includes('letter'))) return false;
-  if (lower.includes('shree') || (lower.includes('rashtriya') && lower.includes('padma'))) return false;
   return true;
 };
 
@@ -343,17 +342,17 @@ const StudentForm = () => {
         borderColor: '#754805'
       },
       'rashtriya-padma-shree-samman': {
-        innerX: 245.2087,
-        innerY: 380.3171,
-        innerWidth: 106.8559,
-        innerHeight: 113.6576,
-        cornerRadius: 10.8388,
-        frameX: 244.2086,
-        frameY: 379.3170,
-        frameWidth: 108.8561,
-        frameHeight: 115.6578,
-        frameRadius: 11.8389,
-        borderWidth: 2.0001,
+        innerX: 254.54,
+        innerY: 440.20,
+        innerWidth: 86.20,
+        innerHeight: 91.70,
+        cornerRadius: 9.0,
+        frameX: 253.54,
+        frameY: 439.20,
+        frameWidth: 88.20,
+        frameHeight: 93.70,
+        frameRadius: 10.0,
+        borderWidth: 2.0,
         borderColor: '#754805'
       },
       'bhartiya-padma-bhushan-samman': {
@@ -769,18 +768,51 @@ const StudentForm = () => {
         const scaleX = pW / 595.28;
         const scaleY = pH / 841.89;
 
+        const cinNo = formData.cin_no || 'U85499DL2025NPL459383';
+        const licNo = formData.licence_no || '176566';
+        const slNo = formData.serial_no || (formData.refno ? (formData.refno.includes('459383') ? formData.refno : `459383/${formData.refno.replace(/^IHREO\/?/, 'IHREO')}`) : '459383/IHREO0218');
+        const regNo = formData.reg_no || '459383';
+
+        ctx.fillStyle = '#111827';
+        ctx.font = `${Math.round(10.86 * scaleX)}px Arial, Helvetica, sans-serif`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(`CIN NO:- ${cinNo}`, 46.51 * scaleX, (841.89 - 779.08) * scaleY);
+        ctx.fillText(`Licence No:- ${licNo}`, 46.51 * scaleX, (841.89 - 766.92) * scaleY);
+        ctx.fillText(`Sl. No. ${slNo}`, 46.51 * scaleX, (841.89 - 754.76) * scaleY);
+        ctx.fillText(`Reg No. ${regNo}`, 46.51 * scaleX, (841.89 - 742.60) * scaleY);
+
+        const cleanCertNo = String(formData.certificateNumber || slNo.replace('IHREO/', 'IHREO/CERT/') || 'IHREO/CERT/2026/0218').replace(/WCAEO/gi, 'IHREO');
+        const verifyUrl = `${window.location.origin}/verify?cert=${encodeURIComponent(cleanCertNo)}`;
+        QRCode.toDataURL(verifyUrl, { margin: 1, width: Math.max(120, Math.round(55.0 * scaleX)), errorCorrectionLevel: 'M' })
+          .then((qrDataUrl) => {
+            const qImg = new Image();
+            qImg.onload = () => {
+              ctx.drawImage(qImg, 508.0 * scaleX, (841.89 - 660.0 - 55.0) * scaleY, 55.0 * scaleX, 55.0 * scaleY);
+            };
+            qImg.src = qrDataUrl;
+          })
+          .catch(() => {});
+
+        if (formData.photoUrl) {
+          const pImg = new Image();
+          pImg.onload = () => {
+            renderPhotoOnCanvas(ctx, pImg, PHOTO_CONFIGS['rashtriya-padma-shree-samman'], scaleX, scaleY, 841.89, formData.focalPoint);
+          };
+          pImg.src = formData.photoUrl;
+        }
+
         const rawName = formData.fullName || 'Recipient Full Name';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'alphabetic';
         let nameSize = 22.0;
         ctx.font = `bold ${nameSize * scaleX}px "Times New Roman", serif`;
-        while (nameSize > 10.5 && ctx.measureText(rawName).width > 355 * scaleX) {
+        while (nameSize > 10.5 && ctx.measureText(rawName).width > 340 * scaleX) {
           nameSize -= 0.5;
           ctx.font = `bold ${nameSize * scaleX}px "Times New Roman", serif`;
         }
         ctx.fillStyle = '#771003';
-        const nameY = 841.89 - (460.7 - 0.33 * nameSize);
-        ctx.fillText(rawName, pW / 2, nameY * scaleY);
+        ctx.fillText(rawName, pW / 2, (841.89 - 373.5) * scaleY);
 
         ctx.font = `bold ${10.25 * scaleX}px "Times New Roman", serif`;
         ctx.fillStyle = '#59482c';

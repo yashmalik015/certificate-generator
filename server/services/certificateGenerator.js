@@ -392,17 +392,17 @@ export const PHOTO_CONFIGS = {
     borderColor: '#754805'
   },
   'rashtriya-padma-shree-samman': {
-    innerX: 245.2087,
-    innerY: 380.3171,
-    innerWidth: 106.8559,
-    innerHeight: 113.6576,
-    cornerRadius: 10.8388,
-    frameX: 244.2086,
-    frameY: 379.3170,
-    frameWidth: 108.8561,
-    frameHeight: 115.6578,
-    frameRadius: 11.8389,
-    borderWidth: 2.0001,
+    innerX: 254.54,
+    innerY: 440.20,
+    innerWidth: 86.20,
+    innerHeight: 91.70,
+    cornerRadius: 9.0,
+    frameX: 253.54,
+    frameY: 439.20,
+    frameWidth: 88.20,
+    frameHeight: 93.70,
+    frameRadius: 10.0,
+    borderWidth: 2.0,
     borderColor: '#754805'
   },
   'bhartiya-padma-bhushan-samman': {
@@ -1041,28 +1041,68 @@ const renderAryaBhushan = async (baseDoc, page, studentData, customDomain) => {
   });
 };
 
-// ── 4. Render Rashtriya Padma Shree Samman (Updated Design: Name + Issue Date) ──
-const renderRashtriyaPadmaShree = async (baseDoc, page, studentData) => {
+// ── 4. Render Rashtriya Padma Shree Samman (v4 Background + Photo, IDs, QR, Name & Issue Date) ──
+const renderRashtriyaPadmaShree = async (baseDoc, page, studentData, customDomain) => {
   const { width: pW } = page.getSize();
+  const fontHelv = await baseDoc.embedFont(StandardFonts.Helvetica);
   const fontTimesBold = await baseDoc.embedFont(StandardFonts.TimesRomanBold);
 
-  // 1. Dynamic Recipient Name inside central laurel watermark (#771003 burgundy bold serif)
+  const cinNo = studentData.cin_no || 'U85499DL2025NPL459383';
+  const licenceNo = studentData.licence_no || '176566';
+  const regNo = studentData.reg_no || '459383';
+
+  let rawSlNo = studentData.serial_no || studentData.refno || '459383/IHREO0218';
+  let formattedSlNo = String(rawSlNo).trim();
+  if (!formattedSlNo.includes('459383') && !formattedSlNo.includes('/')) {
+    formattedSlNo = `459383/${formattedSlNo}`;
+  }
+
+  const cleanCertNo = String(studentData.certificateNumber || formattedSlNo.replace('IHREO/', 'IHREO/CERT/') || 'IHREO/CERT/2026/0218').replace(/WCAEO/gi, 'IHREO');
+
+  // 1. Top Left 4 Lines (Dr. KALAM AZAD reference positioning)
+  const idFontSize = 10.86;
+  const idColor = rgb(0.08, 0.08, 0.08);
+  page.drawText(`CIN NO:- ${cinNo}`, { x: 46.51, y: 779.08, size: idFontSize, font: fontHelv, color: idColor });
+  page.drawText(`Licence No:- ${licenceNo}`, { x: 46.51, y: 766.92, size: idFontSize, font: fontHelv, color: idColor });
+  page.drawText(`Sl. No. ${formattedSlNo}`, { x: 46.51, y: 754.76, size: idFontSize, font: fontHelv, color: idColor });
+  page.drawText(`Reg No. ${regNo}`, { x: 46.51, y: 742.60, size: idFontSize, font: fontHelv, color: idColor });
+
+  // 2. Top-Right Dynamic QR Code (below "Regd. by National Institute For Transforming India")
+  try {
+    const domain = resolveAppDomain(customDomain);
+    const verifyUrl = `${domain}/verify?cert=${encodeURIComponent(cleanCertNo)}`;
+    const qrBuf = await QRCode.toBuffer(verifyUrl, { type: 'png', margin: 1, width: 220, errorCorrectionLevel: 'M' });
+    const qrImg = await baseDoc.embedPng(qrBuf);
+    page.drawImage(qrImg, {
+      x: 508.0,
+      y: 660.0,
+      width: 55.0,
+      height: 55.0
+    });
+  } catch (qrErr) {
+    console.warn('QR code generation warning:', qrErr.message);
+  }
+
+  // 3. Recipient Photo inside rounded gold frame (#754805) in upper laurel bay
+  await renderPhotoWithNativeClip(baseDoc, page, studentData, PHOTO_CONFIGS['rashtriya-padma-shree-samman']);
+
+  // 4. Dynamic Recipient Name in lower laurel bay (#771003 burgundy bold serif)
   const nameColor = rgb(119 / 255, 16 / 255, 3 / 255);
   const nameStr = String(studentData.fullName || studentData.full_name || 'Recipient Name').trim();
   let nameSize = 22.0;
-  while (nameSize > 10.5 && fontTimesBold.widthOfTextAtSize(nameStr, nameSize) > 355) {
+  while (nameSize > 10.5 && fontTimesBold.widthOfTextAtSize(nameStr, nameSize) > 340) {
     nameSize -= 0.5;
   }
   const nameW = fontTimesBold.widthOfTextAtSize(nameStr, nameSize);
   page.drawText(nameStr, {
     x: (pW - nameW) / 2,
-    y: 460.7 - 0.33 * nameSize,
+    y: 373.5,
     size: nameSize,
     font: fontTimesBold,
     color: nameColor
   });
 
-  // 2. Dynamic Date of Issue: "Date of Issue: DD-MM-YYYY" immediately above lower gold lotus divider
+  // 5. Dynamic Date of Issue: "Date of Issue: DD-MM-YYYY" immediately above lower gold lotus divider
   const rawDate = studentData.letterIssuedAt || studentData.issue_date || new Date();
   const dateFormatted = formatIssueDate(rawDate, 'DD-MM-YYYY');
   const dateStr = `Date of Issue: ${dateFormatted}`;
@@ -2235,19 +2275,52 @@ export const generateCertificate = async (studentData, templateId, customDomain)
           const scaleX = bgImg.width / 595.28;
           const scaleY = bgImg.height / 841.89;
 
-          // Recipient Name inside central laurel watermark (#771003 burgundy bold serif)
+          const cinNo = studentData.cin_no || 'U85499DL2025NPL459383';
+          const licNo = studentData.licence_no || '176566';
+          const regNo = studentData.reg_no || '459383';
+          let rawSlNo = studentData.serial_no || studentData.refno || '459383/IHREO0218';
+          let formattedSlNo = String(rawSlNo).trim();
+          if (!formattedSlNo.includes('459383') && !formattedSlNo.includes('/')) {
+            formattedSlNo = `459383/${formattedSlNo}`;
+          }
+
+          // Top Left 4 Lines
+          ctx.fillStyle = '#111827';
+          ctx.font = `${Math.round(10.86 * scaleX)}px Arial, Helvetica, sans-serif`;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'alphabetic';
+          ctx.fillText(`CIN NO:- ${cinNo}`, 46.51 * scaleX, (841.89 - 779.08) * scaleY);
+          ctx.fillText(`Licence No:- ${licNo}`, 46.51 * scaleX, (841.89 - 766.92) * scaleY);
+          ctx.fillText(`Sl. No. ${formattedSlNo}`, 46.51 * scaleX, (841.89 - 754.76) * scaleY);
+          ctx.fillText(`Reg No. ${regNo}`, 46.51 * scaleX, (841.89 - 742.60) * scaleY);
+
+          // Top-Right QR Code
+          const cleanCertNo = String(studentData.certificateNumber || formattedSlNo.replace('IHREO/', 'IHREO/CERT/') || 'IHREO/CERT/2026/0218').replace(/WCAEO/gi, 'IHREO');
+          const domain = resolveAppDomain(customDomain);
+          const verifyUrl = `${domain}/verify?cert=${encodeURIComponent(cleanCertNo)}`;
+          const qrBuf = await QRCode.toBuffer(verifyUrl, { margin: 1, width: Math.round(55.0 * scaleX) });
+          const qrImg = await loadImage(qrBuf);
+          ctx.drawImage(qrImg, 508.0 * scaleX, (841.89 - 660.0 - 55.0) * scaleY, 55.0 * scaleX, 55.0 * scaleY);
+
+          // Recipient Photo inside rounded gold frame (#754805)
+          const rawBuf = await getPhotoBuffer(studentData.photoUrl || studentData.recipient_photo || studentData.photo || studentData.image);
+          if (rawBuf) {
+            const photo = await loadImage(rawBuf);
+            renderPhotoOnCanvas(ctx, photo, PHOTO_CONFIGS['rashtriya-padma-shree-samman'], scaleX, scaleY, 841.89, studentData.focalPoint);
+          }
+
+          // Recipient Name in lower laurel bay (#771003 burgundy bold serif)
           const nameStr = String(studentData.fullName || studentData.full_name || 'Recipient Name').trim();
           ctx.textAlign = 'center';
           ctx.textBaseline = 'alphabetic';
           let nameSize = 22.0;
           ctx.font = `bold ${nameSize * scaleX}px "Times New Roman", serif`;
-          while (nameSize > 10.5 && ctx.measureText(nameStr).width > 355 * scaleX) {
+          while (nameSize > 10.5 && ctx.measureText(nameStr).width > 340 * scaleX) {
             nameSize -= 0.5;
             ctx.font = `bold ${nameSize * scaleX}px "Times New Roman", serif`;
           }
           ctx.fillStyle = '#771003';
-          const nameY = 841.89 - (460.7 - 0.33 * nameSize);
-          ctx.fillText(nameStr, bgImg.width / 2, nameY * scaleY);
+          ctx.fillText(nameStr, bgImg.width / 2, (841.89 - 373.5) * scaleY);
 
           // Date of Issue: "Date of Issue: DD-MM-YYYY" immediately above lower gold lotus divider
           const rawDate = studentData.letterIssuedAt || studentData.issue_date || new Date();
