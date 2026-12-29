@@ -392,17 +392,17 @@ export const PHOTO_CONFIGS = {
     borderColor: '#754805'
   },
   'rashtriya-padma-shree-samman': {
-    innerX: 266.34,
-    innerY: 438.10,
-    innerWidth: 62.70,
-    innerHeight: 66.70,
-    cornerRadius: 7.5,
-    frameX: 265.44,
-    frameY: 437.20,
-    frameWidth: 64.50,
-    frameHeight: 68.50,
-    frameRadius: 8.5,
-    borderWidth: 1.8,
+    innerX: 246.04,
+    innerY: 394.50,
+    innerWidth: 103.20,
+    innerHeight: 110.00,
+    cornerRadius: 9.5,
+    frameX: 245.04,
+    frameY: 393.50,
+    frameWidth: 105.20,
+    frameHeight: 112.00,
+    frameRadius: 10.5,
+    borderWidth: 2.0,
     borderColor: '#754805'
   },
   'bhartiya-padma-bhushan-samman': {
@@ -1041,12 +1041,13 @@ const renderAryaBhushan = async (baseDoc, page, studentData, customDomain) => {
   });
 };
 
-// ── 4. Render Rashtriya Padma Shree Samman (v4 Background + Presented By, Photo, IDs, QR, Name & Issue Date) ──
+// ── 4. Render Rashtriya Padma Shree Samman (v4 Balanced Layout: Enlarged Photo, Typography & Spacing) ──
 const renderRashtriyaPadmaShree = async (baseDoc, page, studentData, customDomain) => {
   const { width: pW } = page.getSize();
   const fontHelv = await baseDoc.embedFont(StandardFonts.Helvetica);
   const fontTimes = await baseDoc.embedFont(StandardFonts.TimesRoman);
   const fontTimesBold = await baseDoc.embedFont(StandardFonts.TimesRomanBold);
+  const fontTimesItalic = await baseDoc.embedFont(StandardFonts.TimesRomanItalic);
 
   const cinNo = studentData.cin_no || 'U85499DL2025NPL459383';
   const licenceNo = studentData.licence_no || '176566';
@@ -1086,47 +1087,58 @@ const renderRashtriyaPadmaShree = async (baseDoc, page, studentData, customDomai
 
   // 3. Static "Presented By / The Iconic Human Rights Educational Organisation / Registered by..." block
   const brandBlue = rgb(19 / 255, 87 / 255, 132 / 255); // #135784 matching template blue ink
-  const drawCenteredBlue = (txt, yPos, size, font) => {
+  const maroonColor = rgb(119 / 255, 16 / 255, 3 / 255); // #771003 dark maroon burgundy
+  const drawCentered = (txt, yPos, size, font, color) => {
     const tw = font.widthOfTextAtSize(txt, size);
-    page.drawText(txt, { x: (pW - tw) / 2, y: yPos, size, font, color: brandBlue });
+    page.drawText(txt, { x: (pW - tw) / 2, y: yPos, size, font, color });
   };
-  drawCenteredBlue('Presented By', 536.0, 9.0, fontTimes);
-  drawCenteredBlue('The Iconic Human Rights Educational Organisation', 523.0, 12.0, fontTimesBold);
-  drawCenteredBlue('Registered by Ministry of Corporate Affairs, Government of India', 512.0, 8.8, fontTimes);
+  drawCentered('Presented By', 536.0, 9.0, fontTimes, brandBlue);
+  drawCentered('The Iconic Human Rights Educational Organisation', 523.0, 12.0, fontTimesBold, brandBlue);
+  drawCentered('Registered by Ministry of Corporate Affairs, Government of India', 512.0, 8.8, fontTimes, brandBlue);
 
-  // 4. Recipient Photo inside rounded gold frame (#754805) cleanly below "Presented By" block
+  // 4. Significantly Enlarged Recipient Photo inside rounded gold frame (#754805)
   await renderPhotoWithNativeClip(baseDoc, page, studentData, PHOTO_CONFIGS['rashtriya-padma-shree-samman']);
 
-  // 5. Dynamic Recipient Name in lower laurel bay (#771003 burgundy bold serif)
-  const nameColor = rgb(119 / 255, 16 / 255, 3 / 255);
+  // 5. Enlarged Award Category Tagline directly below Photo
+  const rawCategory = String(studentData.category || studentData.awardSubject || 'Excellence in Consciousness & Human Transformation')
+    .trim().replace(/^\(+/, '').replace(/\)+$/, '').trim() || 'Excellence in Consciousness & Human Transformation';
+  const taglineText = `(${rawCategory})`;
+  let tagSize = 12.25;
+  while (tagSize > 8.5 && fontTimesItalic.widthOfTextAtSize(taglineText, tagSize) > 460) {
+    tagSize -= 0.25;
+  }
+  drawCentered(taglineText, 373.0, tagSize, fontTimesItalic, brandBlue);
+
+  // 6. Enlarged Dynamic Recipient Name directly below Tagline & above Gold Divider
   const nameStr = String(studentData.fullName || studentData.full_name || 'Recipient Name').trim();
-  let nameSize = 22.0;
-  while (nameSize > 10.5 && fontTimesBold.widthOfTextAtSize(nameStr, nameSize) > 340) {
+  let nameSize = 24.0;
+  while (nameSize > 11.0 && fontTimesBold.widthOfTextAtSize(nameStr, nameSize) > 380) {
     nameSize -= 0.5;
   }
-  const nameW = fontTimesBold.widthOfTextAtSize(nameStr, nameSize);
-  page.drawText(nameStr, {
-    x: (pW - nameW) / 2,
-    y: 373.5,
-    size: nameSize,
-    font: fontTimesBold,
-    color: nameColor
-  });
+  drawCentered(nameStr, 344.5, nameSize, fontTimesBold, maroonColor);
 
-  // 6. Dynamic Date of Issue: "Date of Issue: DD-MM-YYYY" immediately above lower gold lotus divider
+  // 7. Enlarged Readable Recognition Paragraph below Gold Fleur-de-lis Divider
+  drawCentered('In recognition of your distinguished contribution to your field,', 282.0, 11.5, fontTimes, brandBlue);
+  drawCentered('marked by exceptional excellence, professional expertise,', 266.0, 11.5, fontTimes, brandBlue);
+  drawCentered('dedicated service and a steadfast commitment to creating', 250.0, 11.5, fontTimes, brandBlue);
+  drawCentered('meaningful and lasting impact.', 234.0, 11.5, fontTimes, brandBlue);
+
+  // 8. Balanced Congratulations Paragraph
+  drawCentered('Congratulations on receiving the', 208.5, 10.75, fontTimes, brandBlue);
+  drawCentered('Rashtriya Padma Shree Samman', 192.5, 12.0, fontTimesBold, maroonColor);
+  const congratsLine = `for ${rawCategory}.`;
+  let congratsSize = 10.75;
+  while (congratsSize > 8.0 && fontTimes.widthOfTextAtSize(congratsLine, congratsSize) > 460) {
+    congratsSize -= 0.25;
+  }
+  drawCentered(congratsLine, 177.5, congratsSize, fontTimes, brandBlue);
+
+  // 9. Dynamic Date of Issue: "Date of Issue: DD-MM-YYYY" immediately above lower gold lotus divider
   const rawDate = studentData.letterIssuedAt || studentData.issue_date || new Date();
   const dateFormatted = formatIssueDate(rawDate, 'DD-MM-YYYY');
   const dateStr = `Date of Issue: ${dateFormatted}`;
   const dateColor = rgb(89 / 255, 72 / 255, 44 / 255);
-  const dateSize = 10.25;
-  const dateW = fontTimesBold.widthOfTextAtSize(dateStr, dateSize);
-  page.drawText(dateStr, {
-    x: (pW - dateW) / 2,
-    y: 143.5,
-    size: dateSize,
-    font: fontTimesBold,
-    color: dateColor
-  });
+  drawCentered(dateStr, 149.0, 10.75, fontTimesBold, dateColor);
 };
 
 // ── 4b. Render Rashtriya Gaurav Ratan Samman ──────────────────────────────
@@ -2331,25 +2343,62 @@ export const generateCertificate = async (studentData, templateId, customDomain)
             renderPhotoOnCanvas(ctx, photo, PHOTO_CONFIGS['rashtriya-padma-shree-samman'], scaleX, scaleY, 841.89, studentData.focalPoint);
           }
 
-          // Recipient Name in lower laurel bay (#771003 burgundy bold serif)
-          const nameStr = String(studentData.fullName || studentData.full_name || 'Recipient Name').trim();
+          // Tagline directly below Photo
+          const rawCategory = String(studentData.category || studentData.awardSubject || 'Excellence in Consciousness & Human Transformation')
+            .trim().replace(/^\(+/, '').replace(/\)+$/, '').trim() || 'Excellence in Consciousness & Human Transformation';
+          const taglineText = `(${rawCategory})`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'alphabetic';
-          let nameSize = 22.0;
+          ctx.fillStyle = '#135784';
+          let tagSize = 12.25;
+          ctx.font = `italic ${tagSize * scaleX}px "Times New Roman", serif`;
+          while (tagSize > 8.5 && ctx.measureText(taglineText).width > 460 * scaleX) {
+            tagSize -= 0.25;
+            ctx.font = `italic ${tagSize * scaleX}px "Times New Roman", serif`;
+          }
+          ctx.fillText(taglineText, bgImg.width / 2, (841.89 - 373.0) * scaleY);
+
+          // Enlarged Recipient Name (#771003 burgundy bold serif)
+          const nameStr = String(studentData.fullName || studentData.full_name || 'Recipient Name').trim();
+          let nameSize = 24.0;
           ctx.font = `bold ${nameSize * scaleX}px "Times New Roman", serif`;
-          while (nameSize > 10.5 && ctx.measureText(nameStr).width > 340 * scaleX) {
+          while (nameSize > 11.0 && ctx.measureText(nameStr).width > 380 * scaleX) {
             nameSize -= 0.5;
             ctx.font = `bold ${nameSize * scaleX}px "Times New Roman", serif`;
           }
           ctx.fillStyle = '#771003';
-          ctx.fillText(nameStr, bgImg.width / 2, (841.89 - 373.5) * scaleY);
+          ctx.fillText(nameStr, bgImg.width / 2, (841.89 - 344.5) * scaleY);
+
+          // Enlarged Readable Recognition Paragraph
+          ctx.fillStyle = '#135784';
+          ctx.font = `${11.5 * scaleX}px "Times New Roman", serif`;
+          ctx.fillText('In recognition of your distinguished contribution to your field,', bgImg.width / 2, (841.89 - 282.0) * scaleY);
+          ctx.fillText('marked by exceptional excellence, professional expertise,', bgImg.width / 2, (841.89 - 266.0) * scaleY);
+          ctx.fillText('dedicated service and a steadfast commitment to creating', bgImg.width / 2, (841.89 - 250.0) * scaleY);
+          ctx.fillText('meaningful and lasting impact.', bgImg.width / 2, (841.89 - 234.0) * scaleY);
+
+          // Balanced Congratulations Paragraph
+          ctx.font = `${10.75 * scaleX}px "Times New Roman", serif`;
+          ctx.fillText('Congratulations on receiving the', bgImg.width / 2, (841.89 - 208.5) * scaleY);
+          ctx.fillStyle = '#771003';
+          ctx.font = `bold ${12.0 * scaleX}px "Times New Roman", serif`;
+          ctx.fillText('Rashtriya Padma Shree Samman', bgImg.width / 2, (841.89 - 192.5) * scaleY);
+          ctx.fillStyle = '#135784';
+          const congratsLine = `for ${rawCategory}.`;
+          let congratsSize = 10.75;
+          ctx.font = `${congratsSize * scaleX}px "Times New Roman", serif`;
+          while (congratsSize > 8.0 && ctx.measureText(congratsLine).width > 460 * scaleX) {
+            congratsSize -= 0.25;
+            ctx.font = `${congratsSize * scaleX}px "Times New Roman", serif`;
+          }
+          ctx.fillText(congratsLine, bgImg.width / 2, (841.89 - 177.5) * scaleY);
 
           // Date of Issue: "Date of Issue: DD-MM-YYYY" immediately above lower gold lotus divider
           const rawDate = studentData.letterIssuedAt || studentData.issue_date || new Date();
           const dateFormatted = formatIssueDate(rawDate, 'DD-MM-YYYY');
-          ctx.font = `bold ${10.25 * scaleX}px "Times New Roman", serif`;
+          ctx.font = `bold ${10.75 * scaleX}px "Times New Roman", serif`;
           ctx.fillStyle = '#59482c';
-          ctx.fillText(`Date of Issue: ${dateFormatted}`, bgImg.width / 2, (841.89 - 143.5) * scaleY);
+          ctx.fillText(`Date of Issue: ${dateFormatted}`, bgImg.width / 2, (841.89 - 149.0) * scaleY);
 
           fs.writeFileSync(pngPath, canvas.toBuffer('image/png'));
         } else if (isPadma) {

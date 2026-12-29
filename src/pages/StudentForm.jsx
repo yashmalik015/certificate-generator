@@ -342,17 +342,17 @@ const StudentForm = () => {
         borderColor: '#754805'
       },
       'rashtriya-padma-shree-samman': {
-        innerX: 266.34,
-        innerY: 438.10,
-        innerWidth: 62.70,
-        innerHeight: 66.70,
-        cornerRadius: 7.5,
-        frameX: 265.44,
-        frameY: 437.20,
-        frameWidth: 64.50,
-        frameHeight: 68.50,
-        frameRadius: 8.5,
-        borderWidth: 1.8,
+        innerX: 246.04,
+        innerY: 394.50,
+        innerWidth: 103.20,
+        innerHeight: 110.00,
+        cornerRadius: 9.5,
+        frameX: 245.04,
+        frameY: 393.50,
+        frameWidth: 105.20,
+        frameHeight: 112.00,
+        frameRadius: 10.5,
+        borderWidth: 2.0,
         borderColor: '#754805'
       },
       'bhartiya-padma-bhushan-samman': {
@@ -812,21 +812,55 @@ const StudentForm = () => {
           pImg.src = formData.photoUrl;
         }
 
-        const rawName = formData.fullName || 'Recipient Full Name';
+        const rawCategory = String(formData.category || formData.awardSubject || 'Excellence in Consciousness & Human Transformation')
+          .trim().replace(/^\(+/, '').replace(/\)+$/, '').trim() || 'Excellence in Consciousness & Human Transformation';
+        const taglineText = `(${rawCategory})`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'alphabetic';
-        let nameSize = 22.0;
+        ctx.fillStyle = '#135784';
+        let tagSize = 12.25;
+        ctx.font = `italic ${tagSize * scaleX}px "Times New Roman", serif`;
+        while (tagSize > 8.5 && ctx.measureText(taglineText).width > 460 * scaleX) {
+          tagSize -= 0.25;
+          ctx.font = `italic ${tagSize * scaleX}px "Times New Roman", serif`;
+        }
+        ctx.fillText(taglineText, pW / 2, (841.89 - 373.0) * scaleY);
+
+        const rawName = formData.fullName || 'Recipient Full Name';
+        let nameSize = 24.0;
         ctx.font = `bold ${nameSize * scaleX}px "Times New Roman", serif`;
-        while (nameSize > 10.5 && ctx.measureText(rawName).width > 340 * scaleX) {
+        while (nameSize > 11.0 && ctx.measureText(rawName).width > 380 * scaleX) {
           nameSize -= 0.5;
           ctx.font = `bold ${nameSize * scaleX}px "Times New Roman", serif`;
         }
         ctx.fillStyle = '#771003';
-        ctx.fillText(rawName, pW / 2, (841.89 - 373.5) * scaleY);
+        ctx.fillText(rawName, pW / 2, (841.89 - 344.5) * scaleY);
 
-        ctx.font = `bold ${10.25 * scaleX}px "Times New Roman", serif`;
+        ctx.fillStyle = '#135784';
+        ctx.font = `${11.5 * scaleX}px "Times New Roman", serif`;
+        ctx.fillText('In recognition of your distinguished contribution to your field,', pW / 2, (841.89 - 282.0) * scaleY);
+        ctx.fillText('marked by exceptional excellence, professional expertise,', pW / 2, (841.89 - 266.0) * scaleY);
+        ctx.fillText('dedicated service and a steadfast commitment to creating', pW / 2, (841.89 - 250.0) * scaleY);
+        ctx.fillText('meaningful and lasting impact.', pW / 2, (841.89 - 234.0) * scaleY);
+
+        ctx.font = `${10.75 * scaleX}px "Times New Roman", serif`;
+        ctx.fillText('Congratulations on receiving the', pW / 2, (841.89 - 208.5) * scaleY);
+        ctx.fillStyle = '#771003';
+        ctx.font = `bold ${12.0 * scaleX}px "Times New Roman", serif`;
+        ctx.fillText('Rashtriya Padma Shree Samman', pW / 2, (841.89 - 192.5) * scaleY);
+        ctx.fillStyle = '#135784';
+        const congratsLine = `for ${rawCategory}.`;
+        let congratsSize = 10.75;
+        ctx.font = `${congratsSize * scaleX}px "Times New Roman", serif`;
+        while (congratsSize > 8.0 && ctx.measureText(congratsLine).width > 460 * scaleX) {
+          congratsSize -= 0.25;
+          ctx.font = `${congratsSize * scaleX}px "Times New Roman", serif`;
+        }
+        ctx.fillText(congratsLine, pW / 2, (841.89 - 177.5) * scaleY);
+
+        ctx.font = `bold ${10.75 * scaleX}px "Times New Roman", serif`;
         ctx.fillStyle = '#59482c';
-        ctx.fillText(`Date of Issue: ${dateFormatted}`, pW / 2, (841.89 - 143.5) * scaleY);
+        ctx.fillText(`Date of Issue: ${dateFormatted}`, pW / 2, (841.89 - 149.0) * scaleY);
       } else if (lowerId.includes('padma')) {
         const scaleX = pW / 597.20;
         const scaleY = pH / 843.92;
