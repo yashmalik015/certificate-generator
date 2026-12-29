@@ -989,40 +989,46 @@ const StudentForm = () => {
         const refSerialNo = String(formData.refno || formData.serial_no || '').trim();
         const fullNameStr = String(formData.fullName || '').trim();
         const addressStr = String(formData.address || '').trim();
-        const categoryStr = String(formData.category || formData.awardSubject || formData.subject || '').trim();
+        const categoryStr = String(formData.category || formData.awardSubject || formData.subject || '').trim() || 'your respective field';
 
         ctx.fillStyle = '#000000';
         ctx.textAlign = 'left';
-        ctx.font = `${Math.round(9.5 * scaleX)}px "Times New Roman", serif`;
+        ctx.textBaseline = 'alphabetic';
+        ctx.font = `${10.0 * scaleX}px "Times New Roman", serif`;
+        ctx.fillText(`Date: ${dateFormatted}`, leftX * scaleX, toCanvasY(curY));
+        curY -= 13.5;
         ctx.fillText(`Ref. No.: ${refSerialNo}`, leftX * scaleX, toCanvasY(curY));
-        ctx.fillText(`Date: ${dateFormatted}`, (leftX + 392.40) * scaleX, toCanvasY(curY));
-        curY -= 20;
+        curY -= 17;
 
-        ctx.font = `bold ${Math.round(11.5 * scaleX)}px "Times New Roman", serif`;
-        ctx.fillText('Greetings from Iconic Human Rights & Educational Organization (IHREO)!', leftX * scaleX, toCanvasY(curY));
-        curY -= 19;
-
-        ctx.fillText(`Dear ${fullNameStr},`, leftX * scaleX, toCanvasY(curY));
-        curY -= 14;
+        ctx.font = `${11.0 * scaleX}px "Times New Roman", serif`;
+        ctx.fillText('To,', leftX * scaleX, toCanvasY(curY));
+        curY -= 13.5;
+        ctx.font = `bold ${11.5 * scaleX}px "Times New Roman", serif`;
+        ctx.fillText(fullNameStr, leftX * scaleX, toCanvasY(curY));
+        curY -= 13.5;
 
         if (addressStr) {
-          ctx.font = `${Math.round(10.5 * scaleX)}px "Times New Roman", serif`;
+          ctx.font = `${10.0 * scaleX}px "Times New Roman", serif`;
           for (const ap of addressStr.split(/\r?\n/)) {
             for (const words of wrapLines(ap, maxW * scaleX)) {
               ctx.fillText(words.join(' '), leftX * scaleX, toCanvasY(curY));
-              curY -= 13;
+              curY -= 12;
             }
           }
           curY -= 6;
         } else {
-          curY -= 7;
+          curY -= 6;
         }
 
-        curY -= 2;
-        const subjectText = 'SUBJECT: OFFICIAL SELECTION FOR HONORARY DOCTORATE AWARD \u2013 2027';
+        const subjectText = 'SUBJECT: OFFICIAL SELECTION & INVITATION FOR HONORARY DOCTORATE AWARD \u2013 2027';
         ctx.textAlign = 'center';
         ctx.fillStyle = '#9B0000';
-        ctx.font = `bold ${Math.round(13.0 * scaleX)}px "Times New Roman", serif`;
+        let subjSize = 11.25;
+        ctx.font = `bold ${subjSize * scaleX}px "Times New Roman", serif`;
+        while (subjSize > 8.5 && ctx.measureText(subjectText).width > (maxW - 14) * scaleX) {
+          subjSize -= 0.25;
+          ctx.font = `bold ${subjSize * scaleX}px "Times New Roman", serif`;
+        }
         const subjW = ctx.measureText(subjectText).width;
         ctx.fillText(subjectText, pW / 2, toCanvasY(curY));
         ctx.strokeStyle = '#9B0000';
@@ -1031,20 +1037,21 @@ const StudentForm = () => {
         ctx.moveTo((pW - subjW) / 2, toCanvasY(curY - 2.0));
         ctx.lineTo((pW + subjW) / 2, toCanvasY(curY - 2.0));
         ctx.stroke();
-        curY -= 24;
+        curY -= 20;
 
         ctx.textAlign = 'left';
         ctx.fillStyle = '#000000';
-        ctx.font = `${Math.round(11.5 * scaleX)}px "Times New Roman", serif`;
-        const bodyParagraphs = [
-          `It gives us immense pleasure to inform you that the Iconic Human Rights & Educational Organization (IHREO) has officially selected you as a distinguished recipient of the Honorary Doctorate Award \u2013 2027 in ${categoryStr}, in recognition of your outstanding contributions, professional achievements, dedication, and valuable work in the field of ${categoryStr}.`,
-          'Your commitment to justice, legal awareness, and the advancement of society reflects your dedication to upholding legal values and making a meaningful difference. This recognition celebrates your accomplishments and acknowledges your valuable contribution to your respective field.',
-          'The award will be presented during the Award Ceremony & Recognition Seminar scheduled for 21st February 2027 in New Delhi, India.',
-          'We cordially invite you to grace this prestigious occasion and receive this recognition in the presence of distinguished dignitaries and eminent personalities.',
-          'Please accept our heartfelt congratulations on your selection. We wish you continued success and excellence in all your future endeavours.'
-        ];
+        ctx.font = `bold ${11.0 * scaleX}px "Times New Roman", serif`;
+        ctx.fillText(`Dear ${fullNameStr},`, leftX * scaleX, toCanvasY(curY));
+        curY -= 15.5;
+        ctx.fillText('Greetings from Iconic Human Rights & Educational Organization (IHREO)!', leftX * scaleX, toCanvasY(curY));
+        curY -= 16;
+
+        const bodySize = 10.85;
+        ctx.font = `${bodySize * scaleX}px "Times New Roman", serif`;
         const spacePx = ctx.measureText(' ').width;
-        for (const para of bodyParagraphs) {
+        const drawJustifiedPara = (para) => {
+          ctx.font = `${bodySize * scaleX}px "Times New Roman", serif`;
           const lines = wrapLines(para, maxW * scaleX);
           lines.forEach((words, idx) => {
             const isLast = idx === lines.length - 1;
@@ -1059,17 +1066,45 @@ const StudentForm = () => {
                 cx += ctx.measureText(word).width + gap;
               }
             }
-            curY -= 14.5;
+            curY -= 13.5;
           });
-          curY -= 8.0;
-        }
+          curY -= 6.5;
+        };
 
-        ctx.fillText('With warm regards,', leftX * scaleX, toCanvasY(curY));
+        drawJustifiedPara('We are pleased to officially inform you that, following a review of your professional profile, achievements, experience and valuable contributions to society, you have been selected as a distinguished recipient of the Honorary Doctorate Award \u2013 2027, presented by Iconic Human Rights & Educational Organization (IHREO).');
+        drawJustifiedPara(`This recognition acknowledges your dedication, professional excellence and significant contributions in the field of ${categoryStr}.`);
+        drawJustifiedPara('Your achievements reflect your commitment to excellence, leadership and positive social impact. Through this recognition, IHREO aims to appreciate and honour individuals whose work inspires others and contributes meaningfully to society.');
+
+        ctx.font = `bold ${11.0 * scaleX}px "Times New Roman", serif`;
+        ctx.fillText('AWARD CEREMONY DETAILS', leftX * scaleX, toCanvasY(curY));
         curY -= 14.5;
-        ctx.font = `bold ${Math.round(11.5 * scaleX)}px "Times New Roman", serif`;
+
+        const ceremonyRows = [
+          ['Award: ', 'Honorary Doctorate Award \u2013 2027'],
+          ['Date: ', '21st February 2027'],
+          ['Venue: ', 'New Delhi, India'],
+          ['Organizing Organization: ', 'Iconic Human Rights & Educational Organization (IHREO)']
+        ];
+        for (const [lbl, val] of ceremonyRows) {
+          ctx.font = `bold ${bodySize * scaleX}px "Times New Roman", serif`;
+          const lblW = ctx.measureText(lbl).width;
+          ctx.fillText(lbl, leftX * scaleX, toCanvasY(curY));
+          ctx.font = `${bodySize * scaleX}px "Times New Roman", serif`;
+          ctx.fillText(val, leftX * scaleX + lblW, toCanvasY(curY));
+          curY -= 13.5;
+        }
+        curY -= 6.5;
+
+        drawJustifiedPara('You are cordially invited to grace this prestigious occasion and receive your recognition in the presence of distinguished dignitaries and eminent personalities.');
+        drawJustifiedPara('Please accept our heartfelt congratulations on your selection. We look forward to welcoming you to this special occasion and wish you continued success and excellence in all your future endeavours.');
+
+        ctx.font = `${11.0 * scaleX}px "Times New Roman", serif`;
+        ctx.fillText('With warm regards,', leftX * scaleX, toCanvasY(curY));
+        curY -= 14;
+        ctx.font = `bold ${11.0 * scaleX}px "Times New Roman", serif`;
         ctx.fillText('ICONIC HUMAN RIGHTS & EDUCATIONAL ORGANIZATION (IHREO)', leftX * scaleX, toCanvasY(curY));
         curY -= 13.5;
-        ctx.font = `italic ${Math.round(10.0 * scaleX)}px "Times New Roman", serif`;
+        ctx.font = `italic ${10.0 * scaleX}px "Times New Roman", serif`;
         ctx.fillText('Recognizing Excellence, Inspiring Change.', leftX * scaleX, toCanvasY(curY));
         curY -= 18;
 
