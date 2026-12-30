@@ -3,6 +3,7 @@ import { useNavigate, useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Upload, Check, AlertCircle, Eye, Search, Sparkles, X, CheckSquare, Square } from 'lucide-react';
 import QRCode from 'qrcode';
 import api from '../api/axiosClient';
+import { resolveEffectiveLogoPlacements } from '../../shared/logoPlacementEngine';
 
 const DEFAULT_CERTIFICATE_TEMPLATES = [
   { id: 'Certificate of Appreciation', label: 'Certificate of Appreciation', category: 'Appreciation', previewUrl: '/assets/certificate-templates/Certificate%20of%20Appreciation.png' },
@@ -254,6 +255,7 @@ const StudentForm = () => {
   // Live Canvas Rendering inside Preview Modal
   useEffect(() => {
     if (!previewingTemplate || !previewCanvasRef.current) return;
+    let isCancelled = false;
     const canvas = previewCanvasRef.current;
     const ctx = canvas.getContext('2d');
     setPreviewLoading(true);
@@ -1409,6 +1411,33 @@ const StudentForm = () => {
         ctx.fillText(`: ${dateFormatted}`, 114 * scaleX, (144 - 35) * scaleY);
       }
 
+      // Reusable approved official logos overlay (synced with template config & collision engine)
+      api.get(`/certificate-templates/${encodeURIComponent(previewingTemplate.id)}/config`)
+        .then((res) => (res.data?.exists ? res.data.config : null))
+        .catch(() => null)
+        .then((savedCfg) => {
+          if (isCancelled) return;
+          const resolved = resolveEffectiveLogoPlacements(previewingTemplate.id, savedCfg);
+          if (!resolved.placements.length) return;
+          const basePage = resolved.profile?.page || { width: 595.28, height: 841.89 };
+          const lScaleX = pW / basePage.width;
+          const lScaleY = pH / basePage.height;
+          resolved.placements.forEach((pl) => {
+            const lImg = new Image();
+            lImg.onload = () => {
+              if (isCancelled) return;
+              ctx.drawImage(
+                lImg,
+                pl.x * lScaleX,
+                (basePage.height - pl.y - pl.height) * lScaleY,
+                pl.width * lScaleX,
+                pl.height * lScaleY
+              );
+            };
+            lImg.src = pl.meta?.assetUrl || `/assets/official-logos/${pl.logoId}.png`;
+          });
+        });
+
       setPreviewLoading(false);
     };
 
@@ -1476,6 +1505,10 @@ const StudentForm = () => {
     bgImg.onload = () => drawCertificate(bgImg);
     bgImg.onerror = tryNextUrl;
     tryNextUrl();
+
+    return () => {
+      isCancelled = true;
+    };
   }, [previewingTemplate, formData]);
 
   const saveStudent = async (createAnother = false) => {

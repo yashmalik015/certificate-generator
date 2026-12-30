@@ -48,5 +48,20 @@
     "x": 450,
     "y": 715,
     "size": 72
-  }
+  },
+  "page": {
+    "width": 595.28,
+    "height": 841.89,
+    "orientation": "portrait"
+  },
+  "presentLogos": [
+    "g20",
+    "niti",
+    "mca",
+    "msme"
+  ],
+  "missingLogos": [],
+  "approvedLogos": [],
+  "requiresManualReview": false,
+  "logoPlacements": {}
 }

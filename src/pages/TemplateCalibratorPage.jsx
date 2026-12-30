@@ -1,6 +1,14 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Crosshair, Save, RefreshCw, Eye, Trash2, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Crosshair, Save, RefreshCw, Eye, Trash2, AlertCircle, CheckCircle2, ShieldCheck } from 'lucide-react';
 import api from '../api/axiosClient';
+import {
+  OFFICIAL_LOGOS,
+  ALL_OFFICIAL_LOGO_IDS,
+  DEFAULT_TEMPLATE_LOGO_PROFILES,
+  canonicalizeTemplateId,
+  resolveEffectiveLogoPlacements,
+  containLogoRect
+} from '../../shared/logoPlacementEngine';
 
 const FIELD_TYPES = [
   { key: 'fullName',          label: 'Full Name',           color: '#3b82f6' },
@@ -27,6 +35,13 @@ const TemplateCalibratorPage = () => {
   const [markers, setMarkers] = useState({});   // { fieldKey: { x, y, fontSize, align, color, width?, height? } }
   const [activeField, setActiveField] = useState('fullName');
   const [config, setConfig] = useState(null);
+  const [presentLogos, setPresentLogos] = useState([]);
+  const [missingLogos, setMissingLogos] = useState([]);
+  const [approvedLogos, setApprovedLogos] = useState([]);
+  const [logoPlacements, setLogoPlacements] = useState({});
+  const [requiresManualReview, setRequiresManualReview] = useState(false);
+  const [logoAuditRows, setLogoAuditRows] = useState([]);
+  const [showAuditModal, setShowAuditModal] = useState(false);
   const [status, setStatus] = useState({ type: '', text: '' });
   const [loadingConfig, setLoadingConfig] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -36,32 +51,55 @@ const TemplateCalibratorPage = () => {
 
   useEffect(() => {
     api.get('/certificate-templates').then((r) => setTemplates(r.data || [])).catch(() => {});
+    api.get('/certificate-templates/logo-audit').then((r) => setLogoAuditRows(r.data?.audit || [])).catch(() => {});
   }, []);
 
   const loadTemplate = async (templateId) => {
-    if (!templateId) { setImgUrl(''); setMarkers({}); setConfig(null); return; }
+    if (!templateId) {
+      setImgUrl(''); setMarkers({}); setConfig(null);
+      setPresentLogos([]); setMissingLogos([]); setApprovedLogos([]); setLogoPlacements({}); setRequiresManualReview(false);
+      return;
+    }
     setSelectedTemplate(templateId);
     setImgUrl(`/assets/certificate-templates/${encodeURIComponent(templateId)}.png`);
     setMarkers({});
     setLoadingConfig(true);
+    const canonicalId = canonicalizeTemplateId(templateId);
+    const defaultProfile = DEFAULT_TEMPLATE_LOGO_PROFILES[canonicalId] || null;
     try {
       const res = await api.get(`/certificate-templates/${encodeURIComponent(templateId)}/config`);
-      if (res.data.exists && res.data.config) {
-        const cfg = res.data.config;
-        const loaded = {};
-        if (cfg.fields) {
-          Object.entries(cfg.fields).forEach(([k, v]) => {
-            loaded[k] = { x: v.x, y: v.y, fontSize: v.fontSize || DEFAULT_FONT_SIZE, align: v.align || 'center', color: v.color || '#000000', maxWidth: v.maxWidth || 0, wrap: v.wrap || false, font: v.font || 'bold' };
-          });
-        }
-        if (cfg.photo) loaded.photo = { x: cfg.photo.x, y: cfg.photo.y, width: cfg.photo.width || DEFAULT_BOX_SIZE, height: cfg.photo.height || DEFAULT_BOX_SIZE, isBox: true };
-        if (cfg.qrCode) loaded.qrCode = { x: cfg.qrCode.x, y: cfg.qrCode.y, width: cfg.qrCode.size || DEFAULT_BOX_SIZE, height: cfg.qrCode.size || DEFAULT_BOX_SIZE, isBox: true };
-        setMarkers(loaded);
-        setStatus({ type: 'info', text: `Loaded existing config with ${Object.keys(loaded).length} fields.` });
-      } else {
-        setStatus({ type: 'info', text: 'No existing config found. Click on the template to place field markers.' });
+      const cfg = res.data.exists && res.data.config ? res.data.config : null;
+      const loaded = {};
+      if (cfg?.fields) {
+        Object.entries(cfg.fields).forEach(([k, v]) => {
+          loaded[k] = { x: v.x, y: v.y, fontSize: v.fontSize || DEFAULT_FONT_SIZE, align: v.align || 'center', color: v.color || '#000000', maxWidth: v.maxWidth || 0, wrap: v.wrap || false, font: v.font || 'bold' };
+        });
       }
+      if (cfg?.photo) loaded.photo = { x: cfg.photo.x, y: cfg.photo.y, width: cfg.photo.width || DEFAULT_BOX_SIZE, height: cfg.photo.height || DEFAULT_BOX_SIZE, isBox: true };
+      if (cfg?.qrCode) loaded.qrCode = { x: cfg.qrCode.x, y: cfg.qrCode.y, width: cfg.qrCode.size || DEFAULT_BOX_SIZE, height: cfg.qrCode.size || DEFAULT_BOX_SIZE, isBox: true };
+      setMarkers(loaded);
+
+      setPresentLogos(Array.isArray(cfg?.presentLogos) ? cfg.presentLogos : (defaultProfile?.presentLogos || []));
+      setMissingLogos(Array.isArray(cfg?.missingLogos) ? cfg.missingLogos : (defaultProfile?.missingLogos || []));
+      setApprovedLogos(Array.isArray(cfg?.approvedLogos) ? cfg.approvedLogos : (defaultProfile?.approvedLogos || []));
+      setLogoPlacements({
+        ...(defaultProfile?.logoPlacements || {}),
+        ...(cfg?.logoPlacements || {})
+      });
+      setRequiresManualReview(Boolean(cfg?.requiresManualReview ?? defaultProfile?.requiresManualReview));
+      setConfig(cfg);
+      setStatus({
+        type: 'info',
+        text: cfg
+          ? `Loaded existing config (${Object.keys(loaded).length} field markers, ${(Array.isArray(cfg.approvedLogos) ? cfg.approvedLogos : (defaultProfile?.approvedLogos || [])).length} approved extra logos).`
+          : 'No saved config found; initialized default logo profile.'
+      });
     } catch {
+      setPresentLogos(defaultProfile?.presentLogos || []);
+      setMissingLogos(defaultProfile?.missingLogos || []);
+      setApprovedLogos(defaultProfile?.approvedLogos || []);
+      setLogoPlacements(defaultProfile?.logoPlacements || {});
+      setRequiresManualReview(Boolean(defaultProfile?.requiresManualReview));
       setStatus({ type: 'info', text: 'Click on the template image to place field markers.' });
     } finally {
       setLoadingConfig(false);
@@ -108,11 +146,44 @@ const TemplateCalibratorPage = () => {
     setMarkers((prev) => ({ ...prev, [key]: { ...prev[key], [prop]: val } }));
   };
 
-  // Build config JSON from markers
+  const toggleApprovedLogo = (logoId) => {
+    setApprovedLogos((prev) => {
+      const exists = prev.includes(logoId);
+      const next = exists ? prev.filter((id) => id !== logoId) : [...prev, logoId];
+      if (!exists && !logoPlacements[logoId]) {
+        const profile = DEFAULT_TEMPLATE_LOGO_PROFILES[canonicalizeTemplateId(selectedTemplate)];
+        const pageW = profile?.page?.width || 595.28;
+        const h = 32;
+        const w = Number((h * OFFICIAL_LOGOS[logoId].aspectRatio).toFixed(2));
+        setLogoPlacements((p) => ({
+          ...p,
+          [logoId]: { x: Number(((pageW - w) / 2).toFixed(1)), y: 74, width: w, height: h, visible: true, zone: 'custom' }
+        }));
+      }
+      return next;
+    });
+  };
+
+  const updateLogoPlacementProp = (logoId, prop, value) => {
+    setLogoPlacements((prev) => {
+      const cur = prev[logoId] || { x: 100, y: 80, width: 65, height: 30, visible: true };
+      const updated = { ...cur, [prop]: value };
+      const meta = OFFICIAL_LOGOS[logoId];
+      if (meta && prop === 'height' && Number(value) > 0) {
+        updated.width = Number((Number(value) * meta.aspectRatio).toFixed(2));
+      } else if (meta && prop === 'width' && Number(value) > 0) {
+        updated.height = Number((Number(value) / meta.aspectRatio).toFixed(2));
+      }
+      const contained = containLogoRect(logoId, updated);
+      return { ...prev, [logoId]: { ...updated, ...(contained || {}) } };
+    });
+  };
+
+  // Build config JSON from markers + official logo settings
   const buildConfig = () => {
     const fields = {};
-    const photo = markers.photo ? { x: markers.photo.x, y: markers.photo.y, width: markers.photo.width, height: markers.photo.height } : undefined;
-    const qrCode = markers.qrCode ? { x: markers.qrCode.x, y: markers.qrCode.y, size: markers.qrCode.width } : undefined;
+    const photo = markers.photo ? { x: markers.photo.x, y: markers.photo.y, width: markers.photo.width, height: markers.photo.height } : (config?.photo || undefined);
+    const qrCode = markers.qrCode ? { x: markers.qrCode.x, y: markers.qrCode.y, size: markers.qrCode.width } : (config?.qrCode || undefined);
 
     Object.entries(markers).forEach(([k, v]) => {
       if (k === 'photo' || k === 'qrCode') return;
@@ -121,18 +192,37 @@ const TemplateCalibratorPage = () => {
       if (v.wrap) fields[k].wrap = true;
     });
 
-    return { templateFile: `${selectedTemplate}.png`, fields, ...(photo ? { photo } : {}), ...(qrCode ? { qrCode } : {}) };
+    const profile = DEFAULT_TEMPLATE_LOGO_PROFILES[canonicalizeTemplateId(selectedTemplate)];
+    return {
+      ...(config || {}),
+      templateFile: `${selectedTemplate}.png`,
+      page: config?.page || profile?.page,
+      fields: Object.keys(fields).length ? fields : (config?.fields || {}),
+      ...(photo ? { photo } : {}),
+      ...(qrCode ? { qrCode } : {}),
+      presentLogos,
+      missingLogos,
+      approvedLogos,
+      requiresManualReview,
+      logoPlacements
+    };
   };
 
   const saveConfig = async () => {
     if (!selectedTemplate) { setStatus({ type: 'error', text: 'Select a template first.' }); return; }
-    if (Object.keys(markers).length === 0) { setStatus({ type: 'error', text: 'Place at least one field marker before saving.' }); return; }
     setSaving(true);
     try {
       const cfg = buildConfig();
-      await api.put(`/certificate-templates/${encodeURIComponent(selectedTemplate)}/config`, cfg);
+      const res = await api.put(`/certificate-templates/${encodeURIComponent(selectedTemplate)}/config`, cfg);
       setConfig(cfg);
-      setStatus({ type: 'success', text: `✅ Config saved for "${selectedTemplate}" (${Object.keys(markers).length} fields).` });
+      api.get('/certificate-templates/logo-audit').then((r) => setLogoAuditRows(r.data?.audit || [])).catch(() => {});
+      const rejected = res.data?.logoResolution?.rejected || [];
+      setStatus({
+        type: rejected.some((r) => r.reason === 'collision-detected') ? 'error' : 'success',
+        text: rejected.some((r) => r.reason === 'collision-detected')
+          ? `Config saved, but collision check blocked: ${rejected.map((r) => `${r.logoId} (${(r.collisions || []).join(', ')})`).join('; ')}`
+          : `✅ Config saved for "${selectedTemplate}" (${approvedLogos.length} approved official logos active).`
+      });
     } catch (err) {
       setStatus({ type: 'error', text: err.response?.data?.error || 'Failed to save config.' });
     } finally {
@@ -143,6 +233,11 @@ const TemplateCalibratorPage = () => {
   // Scale factor for showing markers on the displayed image
   const scaleX = imgDims.w ? renderDims.w / imgDims.w : 1;
   const scaleY = imgDims.h ? renderDims.h / imgDims.h : 1;
+
+  const liveLogoResolution = selectedTemplate
+    ? resolveEffectiveLogoPlacements(selectedTemplate, { presentLogos, missingLogos, approvedLogos, logoPlacements })
+    : null;
+  const liveLogoPage = liveLogoResolution?.profile?.page || { width: 595.28, height: 841.89 };
 
   return (
     <div>
@@ -185,14 +280,105 @@ const TemplateCalibratorPage = () => {
           <button className="btn btn-outline" onClick={() => loadTemplate(selectedTemplate)} disabled={!selectedTemplate}>
             <RefreshCw size={16} /> Reload
           </button>
+          <button className="btn btn-outline" onClick={() => setShowAuditModal((v) => !v)}>
+            <ShieldCheck size={16} /> {showAuditModal ? 'Hide Logo Audit' : 'All-Template Logo Audit'}
+          </button>
         </div>
       </div>
+
+      {showAuditModal && (
+        <div className="card" style={{ marginBottom: '20px', overflowX: 'auto' }}>
+          <div className="card-header">
+            <h3 className="card-title" style={{ fontSize: '15px' }}>All-Template Official Logo Audit & Collision Status ({logoAuditRows.length} templates)</h3>
+          </div>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+            <thead>
+              <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--border-color)' }}>
+                <th style={{ padding: '8px' }}>Template</th>
+                <th style={{ padding: '8px' }}>Page</th>
+                <th style={{ padding: '8px' }}>Already Present</th>
+                <th style={{ padding: '8px' }}>Approved Added</th>
+                <th style={{ padding: '8px' }}>Placement & Size</th>
+                <th style={{ padding: '8px' }}>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {logoAuditRows.map((row) => (
+                <tr key={row.templateId} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                  <td style={{ padding: '8px', fontWeight: 600 }}>{row.templateName}</td>
+                  <td style={{ padding: '8px' }}>{row.page?.orientation} ({row.page?.width}×{row.page?.height})</td>
+                  <td style={{ padding: '8px' }}>{row.presentLogos?.length ? row.presentLogos.join(', ').toUpperCase() : 'None'}</td>
+                  <td style={{ padding: '8px' }}>{row.logosAdded?.length ? row.logosAdded.map((l) => l.logoId.toUpperCase()).join(', ') : 'None'}</td>
+                  <td style={{ padding: '8px' }}>
+                    {row.logosAdded?.length
+                      ? row.logosAdded.map((l) => `${l.logoId.toUpperCase()}: (${l.x}, ${l.y}) ${l.width}×${l.height}`).join(' | ')
+                      : (row.requiresManualReview ? 'Flagged for admin approval' : 'Complete')}
+                  </td>
+                  <td style={{ padding: '8px', color: row.requiresManualReview ? '#f59e0b' : (row.passedOverlapCheck ? 'var(--success)' : 'var(--danger)'), fontWeight: 600 }}>
+                    {row.requiresManualReview ? 'Manual Review' : (row.passedOverlapCheck ? 'Passed' : 'Collision')}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       {selectedTemplate && (
         <div style={{ display: 'grid', gridTemplateColumns: '280px 1fr', gap: '20px', alignItems: 'start' }}>
 
-          {/* Left panel — field selector + marker list */}
+          {/* Left panel — official logos governance + field selector + marker list */}
           <div>
+            <div className="card" style={{ marginBottom: '16px' }}>
+              <div className="card-header"><h3 className="card-title" style={{ fontSize: '14px' }}>Official Marks (`approvedLogos`)</h3></div>
+              {requiresManualReview && (
+                <div style={{ fontSize: '11px', padding: '8px', borderRadius: '6px', background: 'rgba(245,158,11,0.12)', color: '#d97706', marginBottom: '10px' }}>
+                  Flagged for manual admin review: limited unobstructed whitespace.
+                </div>
+              )}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {ALL_OFFICIAL_LOGO_IDS.map((logoId) => {
+                  const meta = OFFICIAL_LOGOS[logoId];
+                  const isPresent = presentLogos.includes(logoId);
+                  const isApproved = approvedLogos.includes(logoId);
+                  const pl = logoPlacements[logoId];
+                  const rejectedEntry = liveLogoResolution?.rejected?.find((r) => r.logoId === logoId);
+                  return (
+                    <div key={logoId} style={{ padding: '8px', borderRadius: '6px', background: 'var(--bg-input)', border: '1px solid var(--border-color)' }}>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', fontWeight: 600, cursor: isPresent ? 'default' : 'pointer' }}>
+                        <input
+                          type="checkbox"
+                          checked={isApproved}
+                          disabled={isPresent}
+                          onChange={() => toggleApprovedLogo(logoId)}
+                        />
+                        <span>{meta.label}</span>
+                        {isPresent && <span style={{ marginLeft: 'auto', fontSize: '10px', color: 'var(--success)' }}>In Artwork</span>}
+                        {!isPresent && isApproved && !rejectedEntry && <span style={{ marginLeft: 'auto', fontSize: '10px', color: '#3b82f6' }}>Active</span>}
+                        {rejectedEntry && <span style={{ marginLeft: 'auto', fontSize: '10px', color: 'var(--danger)' }}>Blocked: {(rejectedEntry.collisions || [rejectedEntry.reason]).join(', ')}</span>}
+                      </label>
+                      {!isPresent && isApproved && pl && (
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '6px', marginTop: '6px' }}>
+                          <div>
+                            <label style={{ fontSize: '10px', color: 'var(--text-muted)' }}>X (pt)</label>
+                            <input type="number" step="0.5" className="form-control" style={{ padding: '3px 5px', fontSize: '11px' }} value={pl.x ?? 0} onChange={(e) => updateLogoPlacementProp(logoId, 'x', Number(e.target.value))} />
+                          </div>
+                          <div>
+                            <label style={{ fontSize: '10px', color: 'var(--text-muted)' }}>Y (pt)</label>
+                            <input type="number" step="0.5" className="form-control" style={{ padding: '3px 5px', fontSize: '11px' }} value={pl.y ?? 0} onChange={(e) => updateLogoPlacementProp(logoId, 'y', Number(e.target.value))} />
+                          </div>
+                          <div>
+                            <label style={{ fontSize: '10px', color: 'var(--text-muted)' }}>H (pt)</label>
+                            <input type="number" step="0.5" className="form-control" style={{ padding: '3px 5px', fontSize: '11px' }} value={pl.height ?? 30} onChange={(e) => updateLogoPlacementProp(logoId, 'height', Number(e.target.value))} />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
             <div className="card" style={{ marginBottom: '16px' }}>
               <div className="card-header"><h3 className="card-title" style={{ fontSize: '14px' }}>1. Choose Field to Place</h3></div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -323,6 +509,30 @@ const TemplateCalibratorPage = () => {
                     <span style={{ position: 'absolute', left: '16px', top: '-2px', whiteSpace: 'nowrap', fontSize: '10px', background: `${fieldDef?.color}dd`, color: 'white', padding: '1px 6px', borderRadius: '4px' }}>
                       {fieldDef?.label} ({val.x},{val.y})
                     </span>
+                  </div>
+                );
+              })}
+              {/* Live Official Logo Placement Preview Overlays */}
+              {renderDims.w > 0 && (liveLogoResolution?.placements || []).map((pl) => {
+                const pxPerPtX = renderDims.w / liveLogoPage.width;
+                const pxPerPtY = renderDims.h / liveLogoPage.height;
+                const left = pl.x * pxPerPtX;
+                const top = (liveLogoPage.height - pl.y - pl.height) * pxPerPtY;
+                return (
+                  <div key={`logo-${pl.logoId}`} style={{
+                    position: 'absolute',
+                    left,
+                    top,
+                    width: pl.width * pxPerPtX,
+                    height: pl.height * pxPerPtY,
+                    outline: '1.5px dashed #10b981',
+                    pointerEvents: 'none'
+                  }}>
+                    <img
+                      src={pl.meta?.assetUrl || `/assets/official-logos/${pl.logoId}.png`}
+                      alt={pl.logoId}
+                      style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
+                    />
                   </div>
                 );
               })}

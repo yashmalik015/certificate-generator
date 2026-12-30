@@ -3,10 +3,37 @@
     "fullName": {
       "x": 430.42,
       "y": 327.13,
-      "fontSize": 41.0,
+      "fontSize": 41,
       "align": "center",
       "color": "#111827",
       "font": "regular"
+    }
+  },
+  "page": {
+    "width": 841.89,
+    "height": 595.28,
+    "orientation": "landscape"
+  },
+  "presentLogos": [
+    "g20",
+    "mca",
+    "msme"
+  ],
+  "missingLogos": [
+    "niti"
+  ],
+  "approvedLogos": [
+    "niti"
+  ],
+  "requiresManualReview": false,
+  "logoPlacements": {
+    "niti": {
+      "x": 640,
+      "y": 60,
+      "width": 68.55,
+      "height": 56,
+      "visible": true,
+      "zone": "footer-right"
     }
   }
 }

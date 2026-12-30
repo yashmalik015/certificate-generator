@@ -39,7 +39,7 @@
     },
     "category": {
       "x": 297.64,
-      "y": 373.0,
+      "y": 373,
       "fontSize": 12.25,
       "align": "center",
       "color": "#135784",
@@ -48,8 +48,8 @@
     "fullName": {
       "x": 297.64,
       "y": 344.5,
-      "fontSize": 24.0,
-      "minFontSize": 11.0,
+      "fontSize": 24,
+      "minFontSize": 11,
       "maxWidth": 380,
       "align": "center",
       "color": "#771003",
@@ -57,7 +57,7 @@
     },
     "issueDate": {
       "x": 297.64,
-      "y": 149.0,
+      "y": 149,
       "fontSize": 10.75,
       "align": "center",
       "color": "#59482c",
@@ -70,24 +70,55 @@
     "x": 245.04,
     "y": 393.5,
     "width": 105.2,
-    "height": 112.0,
+    "height": 112,
     "borderRadius": 10.5,
-    "borderWidth": 2.0,
+    "borderWidth": 2,
     "borderColor": "#754805",
     "innerX": 246.04,
     "innerY": 394.5,
     "innerWidth": 103.2,
-    "innerHeight": 110.0,
+    "innerHeight": 110,
     "cornerRadius": 9.5,
     "frameX": 245.04,
     "frameY": 393.5,
     "frameWidth": 105.2,
-    "frameHeight": 112.0,
+    "frameHeight": 112,
     "frameRadius": 10.5
   },
   "qrCode": {
-    "x": 508.0,
-    "y": 660.0,
-    "size": 55.0
+    "x": 508,
+    "y": 660,
+    "size": 55
+  },
+  "presentLogos": [
+    "g20",
+    "niti"
+  ],
+  "missingLogos": [
+    "mca",
+    "msme"
+  ],
+  "approvedLogos": [
+    "mca",
+    "msme"
+  ],
+  "requiresManualReview": false,
+  "logoPlacements": {
+    "mca": {
+      "x": 158,
+      "y": 92,
+      "width": 65.23,
+      "height": 29,
+      "visible": true,
+      "zone": "footer-center-left"
+    },
+    "msme": {
+      "x": 364,
+      "y": 92,
+      "width": 77.45,
+      "height": 28,
+      "visible": true,
+      "zone": "footer-center-right"
+    }
   }
 }

@@ -2,7 +2,8 @@ import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { getAvailableTemplates } from '../services/certificateGenerator.js';
+import { getAvailableTemplates, getLogoAuditReport } from '../services/certificateGenerator.js';
+import { OFFICIAL_LOGOS, resolveEffectiveLogoPlacements } from '../../shared/logoPlacementEngine.js';
 import { authMiddleware } from '../middleware/auth.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -21,6 +22,19 @@ router.get('/', authMiddleware, (req, res) => {
   } catch (err) {
     console.error('Fetch templates error:', err);
     return res.status(500).json({ error: 'Failed to scan certificate templates.' });
+  }
+});
+
+// GET /api/certificate-templates/logo-audit — structured logo inventory & collision report
+router.get('/logo-audit', authMiddleware, (req, res) => {
+  try {
+    return res.json({
+      logos: OFFICIAL_LOGOS,
+      audit: getLogoAuditReport()
+    });
+  } catch (err) {
+    console.error('Logo audit error:', err);
+    return res.status(500).json({ error: 'Failed to build template logo audit report.' });
   }
 });
 
@@ -65,7 +79,17 @@ router.put('/:id/config', authMiddleware, (req, res) => {
     }
     const configPath = path.join(configDir, `${templateId}.json`);
     fs.writeFileSync(configPath, JSON.stringify(config, null, 2), 'utf8');
-    return res.json({ message: `Config saved for template: ${templateId}`, configPath });
+    try {
+      const publicConfigDir = path.resolve(__dirname, '../../public/assets/certificate-templates/config');
+      if (!fs.existsSync(publicConfigDir)) fs.mkdirSync(publicConfigDir, { recursive: true });
+      fs.writeFileSync(path.join(publicConfigDir, `${templateId}.json`), JSON.stringify(config, null, 2), 'utf8');
+    } catch {}
+    const logoResolution = resolveEffectiveLogoPlacements(templateId, config);
+    return res.json({
+      message: `Config saved for template: ${templateId}`,
+      configPath,
+      logoResolution
+    });
   } catch (err) {
     console.error('Save template config error:', err);
     return res.status(500).json({ error: 'Failed to save template config.' });

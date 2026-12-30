@@ -3,7 +3,7 @@
     "cin_no": {
       "x": 72.34,
       "y": 761.23,
-      "fontSize": 9.0,
+      "fontSize": 9,
       "align": "left",
       "color": "#111827",
       "font": "regular"
@@ -11,7 +11,7 @@
     "licence_no": {
       "x": 72.34,
       "y": 748.63,
-      "fontSize": 9.0,
+      "fontSize": 9,
       "align": "left",
       "color": "#111827",
       "font": "regular"
@@ -19,7 +19,7 @@
     "serial_no": {
       "x": 72.34,
       "y": 736.02,
-      "fontSize": 9.0,
+      "fontSize": 9,
       "align": "left",
       "color": "#111827",
       "font": "bold"
@@ -27,22 +27,22 @@
     "reg_no": {
       "x": 72.34,
       "y": 723.42,
-      "fontSize": 9.0,
+      "fontSize": 9,
       "align": "left",
       "color": "#111827",
       "font": "bold"
     },
     "fullName": {
       "x": 297.64,
-      "y": 390.70,
-      "fontSize": 20.0,
+      "y": 390.7,
+      "fontSize": 20,
       "align": "center",
       "color": "#ffffff",
       "font": "bold"
     },
     "category": {
       "x": 297.64,
-      "y": 265.60,
+      "y": 265.6,
       "fontSize": 13.5,
       "align": "center",
       "color": "#4d220e",
@@ -50,34 +50,49 @@
     },
     "issue_date": {
       "x": 297.64,
-      "y": 181.50,
-      "fontSize": 12.0,
+      "y": 181.5,
+      "fontSize": 12,
       "align": "center",
       "color": "#181d32",
       "font": "bold"
     }
   },
   "photo": {
-    "x": 244.20,
+    "x": 244.2,
     "y": 415.89,
     "width": 106.86,
-    "height": 110.50,
+    "height": 110.5,
     "borderRadius": 10.84,
     "borderWidth": 0,
-    "innerX": 244.20,
+    "innerX": 244.2,
     "innerY": 415.89,
     "innerWidth": 106.86,
-    "innerHeight": 110.50,
+    "innerHeight": 110.5,
     "cornerRadius": 10.84,
-    "frameX": 244.20,
+    "frameX": 244.2,
     "frameY": 415.89,
     "frameWidth": 106.86,
-    "frameHeight": 110.50,
+    "frameHeight": 110.5,
     "frameRadius": 10.84
   },
   "qrCode": {
     "x": 465.71,
     "y": 714.06,
     "size": 57.25
-  }
+  },
+  "page": {
+    "width": 595.28,
+    "height": 841.89,
+    "orientation": "portrait"
+  },
+  "presentLogos": [
+    "g20",
+    "niti",
+    "mca",
+    "msme"
+  ],
+  "missingLogos": [],
+  "approvedLogos": [],
+  "requiresManualReview": false,
+  "logoPlacements": {}
 }

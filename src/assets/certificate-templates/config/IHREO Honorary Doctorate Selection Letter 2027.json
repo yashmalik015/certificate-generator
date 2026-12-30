@@ -42,5 +42,20 @@
       "color": "#000000",
       "font": "regular"
     }
-  }
+  },
+  "page": {
+    "width": 595.28,
+    "height": 841.89,
+    "orientation": "portrait"
+  },
+  "presentLogos": [],
+  "missingLogos": [
+    "g20",
+    "niti",
+    "mca",
+    "msme"
+  ],
+  "approvedLogos": [],
+  "requiresManualReview": true,
+  "logoPlacements": {}
 }

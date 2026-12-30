@@ -18,6 +18,12 @@ import {
   stroke
 } from 'pdf-lib';
 import QRCode from 'qrcode';
+import {
+  OFFICIAL_LOGOS,
+  canonicalizeTemplateId,
+  resolveEffectiveLogoPlacements,
+  buildLogoAuditReport
+} from '../../shared/logoPlacementEngine.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -42,6 +48,120 @@ export const getTemplatesDir = () => {
 };
 
 const templatesDir = getTemplatesDir();
+
+// ── Reusable Official Logo Placement Helpers ───────────────────────────────
+const officialLogosDirs = [
+  path.resolve(__dirname, '../../src/assets/official-logos'),
+  path.resolve(__dirname, '../../public/assets/official-logos'),
+  path.join(process.cwd(), 'src/assets/official-logos'),
+  path.join(process.cwd(), 'public/assets/official-logos'),
+  path.join(process.cwd(), 'CertificateWeb/src/assets/official-logos'),
+  path.join(process.cwd(), 'CertificateWeb/public/assets/official-logos')
+];
+
+const configSearchDirs = [
+  path.join(templatesDir, 'config'),
+  path.resolve(__dirname, '../../src/assets/certificate-templates/config'),
+  path.resolve(__dirname, '../../public/assets/certificate-templates/config'),
+  path.join(process.cwd(), 'src/assets/certificate-templates/config'),
+  path.join(process.cwd(), 'CertificateWeb/src/assets/certificate-templates/config')
+];
+
+export const readTemplateConfigJson = (templateId) => {
+  const canonical = canonicalizeTemplateId(templateId);
+  const candidates = [templateId, canonical].filter(Boolean);
+  for (const dir of configSearchDirs) {
+    if (!fs.existsSync(dir)) continue;
+    for (const id of candidates) {
+      const p = path.join(dir, `${id}.json`);
+      if (fs.existsSync(p)) {
+        try {
+          return JSON.parse(fs.readFileSync(p, 'utf8'));
+        } catch {}
+      }
+    }
+  }
+  return null;
+};
+
+const getOfficialLogoBuffer = (logoId) => {
+  const meta = OFFICIAL_LOGOS[logoId];
+  const file = meta?.filename || `${logoId}.png`;
+  for (const dir of officialLogosDirs) {
+    const p = path.join(dir, file);
+    if (fs.existsSync(p)) {
+      try {
+        return fs.readFileSync(p);
+      } catch {}
+    }
+  }
+  return null;
+};
+
+const renderOfficialLogosOnPdfPage = async (baseDoc, page, templateId) => {
+  const cfg = readTemplateConfigJson(templateId);
+  const resolved = resolveEffectiveLogoPlacements(templateId, cfg);
+  if (!resolved.placements.length) return resolved;
+
+  const { width: pW, height: pH } = page.getSize();
+  const basePage = resolved.profile?.page || { width: pW, height: pH };
+  const scaleX = pW / basePage.width;
+  const scaleY = pH / basePage.height;
+
+  for (const pl of resolved.placements) {
+    const buf = getOfficialLogoBuffer(pl.logoId);
+    if (!buf) continue;
+    const embedded = await baseDoc.embedPng(buf);
+    page.drawImage(embedded, {
+      x: pl.x * scaleX,
+      y: pl.y * scaleY,
+      width: pl.width * scaleX,
+      height: pl.height * scaleY
+    });
+  }
+  return resolved;
+};
+
+const renderOfficialLogosOnCanvas = async (ctx, loadImageFn, templateId, canvasW, canvasH) => {
+  const cfg = readTemplateConfigJson(templateId);
+  const resolved = resolveEffectiveLogoPlacements(templateId, cfg);
+  if (!resolved.placements.length) return resolved;
+
+  const basePage = resolved.profile?.page || { width: 595.28, height: 841.89 };
+  const scaleX = canvasW / basePage.width;
+  const scaleY = canvasH / basePage.height;
+
+  for (const pl of resolved.placements) {
+    const buf = getOfficialLogoBuffer(pl.logoId);
+    if (!buf) continue;
+    const logoImg = await loadImageFn(buf);
+    ctx.drawImage(
+      logoImg,
+      pl.x * scaleX,
+      (basePage.height - pl.y - pl.height) * scaleY,
+      pl.width * scaleX,
+      pl.height * scaleY
+    );
+  }
+  return resolved;
+};
+
+export const getLogoAuditReport = () => {
+  const configs = {};
+  for (const dir of configSearchDirs) {
+    if (!fs.existsSync(dir)) continue;
+    try {
+      for (const file of fs.readdirSync(dir)) {
+        if (!file.endsWith('.json')) continue;
+        const id = path.parse(file).name;
+        if (!configs[id]) {
+          configs[id] = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+        }
+      }
+    } catch {}
+  }
+  return buildLogoAuditReport(configs);
+};
 const uploadsDir = isVercel
   ? path.join('/tmp', 'uploads', 'certificates')
   : path.resolve(__dirname, '../uploads/certificates');
@@ -2098,6 +2218,7 @@ export const renderIhreDocPdf = async (studentData, templateId, customDomain) =>
   } else {
     await renderDoctorateAward(baseDoc, page, studentData, customDomain);
   }
+  await renderOfficialLogosOnPdfPage(baseDoc, page, templateId);
   return await baseDoc.save();
 };
 
@@ -2163,6 +2284,7 @@ export const generateCertificate = async (studentData, templateId, customDomain)
           ctx.fillStyle = '#111827';
           ctx.fillText(nameStr, 430.42 * scaleX, (595.2756 - 327.13) * scaleY);
 
+          await renderOfficialLogosOnCanvas(ctx, loadImage, templateId, canvas.width, canvas.height);
           fs.writeFileSync(pngPath, canvas.toBuffer('image/png'));
         } else if (isWomenIcon) {
           const canvas = createCanvas(bgImg.width, bgImg.height);
@@ -2254,6 +2376,7 @@ export const generateCertificate = async (studentData, templateId, customDomain)
           }
           ctx.fillText(footerMeta, bgImg.width / 2, (841.89 - 140.0) * scaleY);
 
+          await renderOfficialLogosOnCanvas(ctx, loadImage, templateId, canvas.width, canvas.height);
           fs.writeFileSync(pngPath, canvas.toBuffer('image/png'));
         } else if (isBhushanNew) {
           const canvas = createCanvas(bgImg.width, bgImg.height);
@@ -2345,6 +2468,7 @@ export const generateCertificate = async (studentData, templateId, customDomain)
           }
           ctx.fillText(footerMeta, bgImg.width / 2, (841.89 - 131.19) * scaleY);
 
+          await renderOfficialLogosOnCanvas(ctx, loadImage, templateId, canvas.width, canvas.height);
           fs.writeFileSync(pngPath, canvas.toBuffer('image/png'));
         } else if (isSelectionLetter) {
           const canvas = createCanvas(bgImg.width, bgImg.height);
@@ -2517,6 +2641,7 @@ export const generateCertificate = async (studentData, templateId, customDomain)
           ctx.font = `${Math.round(8.0 * scaleX)}px "Times New Roman", serif`;
           ctx.fillText('IHREO', rightX * scaleX, toCanvasY(curY));
 
+          await renderOfficialLogosOnCanvas(ctx, loadImage, templateId, canvas.width, canvas.height);
           fs.writeFileSync(pngPath, canvas.toBuffer('image/png'));
         } else if (isIndianScientist) {
           const canvas = createCanvas(bgImg.width, bgImg.height);
@@ -2592,6 +2717,7 @@ export const generateCertificate = async (studentData, templateId, customDomain)
           ctx.fillStyle = '#171723';
           ctx.fillText(`Date of Issue : ${dateFormatted}`, (595.28 / 2) * scaleX, (856.13 - 129.59) * scaleY);
 
+          await renderOfficialLogosOnCanvas(ctx, loadImage, templateId, canvas.width, canvas.height);
           fs.writeFileSync(pngPath, canvas.toBuffer('image/png'));
         } else if (isInternationalBusiness) {
           const canvas = createCanvas(bgImg.width, bgImg.height);
@@ -2678,6 +2804,7 @@ export const generateCertificate = async (studentData, templateId, customDomain)
           ctx.font = `bold ${Math.round(9.5 * scaleX)}px "Times New Roman", serif`;
           ctx.fillText(`Date of Issue : ${dateFormatted}`, bgImg.width / 2, (841.89 - 125.00) * scaleY);
 
+          await renderOfficialLogosOnCanvas(ctx, loadImage, templateId, canvas.width, canvas.height);
           fs.writeFileSync(pngPath, canvas.toBuffer('image/png'));
         } else if (isRashtriyaGaurav) {
           const canvas = createCanvas(bgImg.width, bgImg.height);
@@ -2762,6 +2889,7 @@ export const generateCertificate = async (studentData, templateId, customDomain)
           ctx.fillStyle = '#181d32';
           ctx.fillText(`Date of Issue : ${dateFormatted}`, (595.28 / 2) * scaleX, (841.89 - 181.50) * scaleY);
 
+          await renderOfficialLogosOnCanvas(ctx, loadImage, templateId, canvas.width, canvas.height);
           fs.writeFileSync(pngPath, canvas.toBuffer('image/png'));
         } else if (isGaurav) {
           const canvas = createCanvas(bgImg.width, bgImg.height);
@@ -2826,6 +2954,7 @@ export const generateCertificate = async (studentData, templateId, customDomain)
           ctx.fillStyle = '#111827';
           ctx.fillText(`Date of Issue : ${dateFormatted}`, 286.36 * scaleX, (843.920 - 130.00) * scaleY);
 
+          await renderOfficialLogosOnCanvas(ctx, loadImage, templateId, canvas.width, canvas.height);
           fs.writeFileSync(pngPath, canvas.toBuffer('image/png'));
         } else if (isShree) {
           const canvas = createCanvas(bgImg.width, bgImg.height);
@@ -2956,6 +3085,7 @@ export const generateCertificate = async (studentData, templateId, customDomain)
           ctx.fillStyle = '#2B2111';
           ctx.fillText(`Date of Issue: ${dateFormatted}`, bgImg.width / 2, (841.89 - 148.5) * scaleY);
 
+          await renderOfficialLogosOnCanvas(ctx, loadImage, templateId, canvas.width, canvas.height);
           fs.writeFileSync(pngPath, canvas.toBuffer('image/png'));
         } else if (isPadma) {
           const canvas = createCanvas(bgImg.width, bgImg.height);
@@ -3019,6 +3149,7 @@ export const generateCertificate = async (studentData, templateId, customDomain)
           ctx.fillStyle = '#1f2937';
           ctx.fillText(dateFormatted, 295.5 * scaleX, (843.92 - 129.5) * scaleY);
 
+          await renderOfficialLogosOnCanvas(ctx, loadImage, templateId, canvas.width, canvas.height);
           fs.writeFileSync(pngPath, canvas.toBuffer('image/png'));
         } else if (isArya) {
           const canvas = createCanvas(bgImg.width, bgImg.height);
@@ -3092,6 +3223,7 @@ export const generateCertificate = async (studentData, templateId, customDomain)
           ctx.font = `bold ${Math.round(10.0 * scaleX)}px "Times New Roman", serif`;
           ctx.fillText(`Date of Issue : ${dateFormatted}`, bgImg.width / 2, (843.89 - 122.50) * scaleY);
 
+          await renderOfficialLogosOnCanvas(ctx, loadImage, templateId, canvas.width, canvas.height);
           fs.writeFileSync(pngPath, canvas.toBuffer('image/png'));
         } else {
           const scale = 2;
@@ -3138,6 +3270,7 @@ export const generateCertificate = async (studentData, templateId, customDomain)
           ctx.font = '9.5px Arial, sans-serif';
           ctx.fillStyle = '#1f2937';
           ctx.fillText(`Date of Issue : ${dateFormatted}`, bgImg.width / 2, 704);
+          await renderOfficialLogosOnCanvas(ctx, loadImage, templateId, canvas.width, canvas.height);
           fs.writeFileSync(pngPath, canvas.toBuffer('image/png'));
         }
       } else {
@@ -3202,6 +3335,7 @@ export const generateIdCard = async (studentData, customDomain) => {
     page.drawText(`: ${studentData.nationality || 'Indian'}`, { x: 114, y: 46, size: 7.5, font: fontBold, color: rgb(0.1, 0.1, 0.1) });
     page.drawText(`: ${dateFormatted}`, { x: 114, y: 35, size: 7.5, font: fontBold, color: rgb(0.1, 0.1, 0.1) });
 
+    await renderOfficialLogosOnPdfPage(baseDoc, page, templateId);
     pdfBytes = await baseDoc.save();
     fs.writeFileSync(pdfPath, pdfBytes);
     if (!fs.existsSync(pngPath)) fs.writeFileSync(pngPath, Buffer.from([]));
@@ -3288,8 +3422,57 @@ export const generateMembershipCert = async (studentData, customDomain) => {
       color: rgb(0.12, 0.12, 0.12)
     });
 
+    await renderOfficialLogosOnPdfPage(baseDoc, page, templateId);
     pdfBytes = await baseDoc.save();
     fs.writeFileSync(pdfPath, pdfBytes);
+
+    // Also render PNG representation of membership certificate with NITI mark
+    try {
+      const memPngPath = findTemplateFile('universal-membership-certificate', ['.png']) || path.join(templatesDir, 'universal-membership-certificate.png');
+      if (memPngPath && fs.existsSync(memPngPath)) {
+        const { createCanvas, loadImage } = await import('canvas');
+        const bgImg = await loadImage(memPngPath);
+        const canvas = createCanvas(bgImg.width, bgImg.height);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(bgImg, 0, 0);
+        const scaleX = bgImg.width / mW;
+        const scaleY = bgImg.height / page.getSize().height;
+        const mH = page.getSize().height;
+
+        ctx.fillStyle = '#1f2937';
+        ctx.font = `${7.8 * scaleX}px Arial, Helvetica, sans-serif`;
+        ctx.textAlign = 'left';
+        refText.split('\n').forEach((line, idx) => {
+          ctx.fillText(line, 93.0 * scaleX, (mH - (740.0 - idx * 11.9)) * scaleY);
+        });
+        try {
+          const domain = resolveAppDomain(customDomain);
+          const verifyUrl = `${domain}/verify?cert=${encodeURIComponent(cleanCertNo)}`;
+          const qrBuf = await QRCode.toBuffer(verifyUrl, { margin: 1, width: Math.round(56.90 * scaleX) });
+          const qrImg = await loadImage(qrBuf);
+          ctx.drawImage(qrImg, 442.63 * scaleX, (mH - 686.92 - 56.90) * scaleY, 56.90 * scaleX, 56.90 * scaleY);
+        } catch {}
+        const rawPhotoBuf = await getPhotoBuffer(studentData.photoUrl || studentData.recipient_photo || studentData.photo || studentData.image);
+        if (rawPhotoBuf) {
+          const photo = await loadImage(rawPhotoBuf);
+          renderPhotoOnCanvas(ctx, photo, PHOTO_CONFIGS['universal-membership-certificate'], scaleX, scaleY, mH, studentData.focalPoint);
+        }
+        ctx.textAlign = 'center';
+        let cNameSize = 16.5;
+        ctx.font = `bold ${cNameSize * scaleX}px "Times New Roman", serif`;
+        while (cNameSize > 9 && ctx.measureText(nameStr).width > 310 * scaleX) {
+          cNameSize -= 0.5;
+          ctx.font = `bold ${cNameSize * scaleX}px "Times New Roman", serif`;
+        }
+        ctx.fillStyle = '#141414';
+        ctx.fillText(nameStr, bgImg.width / 2, (mH - 266.5) * scaleY);
+        ctx.font = `${9.0 * scaleX}px Arial, Helvetica, sans-serif`;
+        ctx.fillText(dateStr, bgImg.width / 2, (mH - 181.0) * scaleY);
+        await renderOfficialLogosOnCanvas(ctx, loadImage, templateId, canvas.width, canvas.height);
+        const memPngBuf = canvas.toBuffer('image/png');
+        fs.writeFileSync(pngPath, memPngBuf);
+      }
+    } catch {}
     if (!fs.existsSync(pngPath)) fs.writeFileSync(pngPath, Buffer.from([]));
   } catch (err) {
     console.error('Membership cert generation error:', err);

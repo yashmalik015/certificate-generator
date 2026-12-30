@@ -6,32 +6,32 @@
   },
   "fields": {
     "cin_no": {
-      "x": 74.0,
-      "y": 772.0,
+      "x": 74,
+      "y": 772,
       "fontSize": 8.8,
       "align": "left",
       "color": "#141414",
       "font": "regular"
     },
     "licence_no": {
-      "x": 74.0,
-      "y": 761.0,
+      "x": 74,
+      "y": 761,
       "fontSize": 8.8,
       "align": "left",
       "color": "#141414",
       "font": "regular"
     },
     "serial_no": {
-      "x": 74.0,
-      "y": 750.0,
+      "x": 74,
+      "y": 750,
       "fontSize": 8.8,
       "align": "left",
       "color": "#141414",
       "font": "regular"
     },
     "reg_no": {
-      "x": 74.0,
-      "y": 739.0,
+      "x": 74,
+      "y": 739,
       "fontSize": 8.8,
       "align": "left",
       "color": "#141414",
@@ -40,8 +40,8 @@
     "fullName": {
       "x": 297.64,
       "y": 371.1,
-      "fontSize": 27.0,
-      "minFontSize": 12.0,
+      "fontSize": 27,
+      "minFontSize": 12,
       "maxWidth": 280,
       "align": "center",
       "color": "#6D1630",
@@ -76,8 +76,8 @@
     "x": 248.91,
     "y": 427.32,
     "width": 97.46,
-    "height": 116.20,
-    "borderRadius": 7.50,
+    "height": 116.2,
+    "borderRadius": 7.5,
     "borderWidth": 2.25,
     "borderColor": "#8F6A17",
     "innerX": 250.04,
@@ -88,12 +88,60 @@
     "frameX": 248.91,
     "frameY": 427.32,
     "frameWidth": 97.46,
-    "frameHeight": 116.20,
-    "frameRadius": 7.50
+    "frameHeight": 116.2,
+    "frameRadius": 7.5
   },
   "qrCode": {
-    "x": 468.0,
-    "y": 720.0,
-    "size": 54.0
+    "x": 468,
+    "y": 720,
+    "size": 54
+  },
+  "presentLogos": [],
+  "missingLogos": [
+    "g20",
+    "niti",
+    "mca",
+    "msme"
+  ],
+  "approvedLogos": [
+    "g20",
+    "niti",
+    "mca",
+    "msme"
+  ],
+  "requiresManualReview": false,
+  "logoPlacements": {
+    "niti": {
+      "x": 199,
+      "y": 722,
+      "width": 46.52,
+      "height": 38,
+      "visible": true,
+      "zone": "header-center-left"
+    },
+    "g20": {
+      "x": 370,
+      "y": 726,
+      "width": 72,
+      "height": 34,
+      "visible": true,
+      "zone": "header-center-right"
+    },
+    "mca": {
+      "x": 207,
+      "y": 93,
+      "width": 51.74,
+      "height": 23,
+      "visible": true,
+      "zone": "footer-center-left"
+    },
+    "msme": {
+      "x": 335,
+      "y": 93,
+      "width": 63.62,
+      "height": 23,
+      "visible": true,
+      "zone": "footer-center-right"
+    }
   }
 }
