@@ -309,15 +309,20 @@ export const DEFAULT_TEMPLATE_LOGO_PROFILES = {
     page: { width: 595.28, height: 841.89, orientation: 'portrait' },
     presentLogos: [],
     missingLogos: ['g20', 'niti', 'mca', 'msme'],
-    approvedLogos: [],
-    requiresManualReview: true,
-    reviewReason: 'Formal DOCX selection/invitation letterhead with dense body paragraphs and lower-right Authorised Signatory; administrator approval required before overlaying external logos.',
-    logoPlacements: {},
+    approvedLogos: ['g20', 'niti', 'mca', 'msme'],
+    requiresManualReview: false,
+    reviewReason: 'All four official marks aligned evenly along the open lower-left footer band opposite the Authorised Signatory seal, clearing the body copy and bottom rule.',
+    logoPlacements: {
+      g20: makeLogoBox('g20', 42.0, 96.0, 33.0, { zone: 'footer-left-1' }),
+      niti: makeLogoBox('niti', 128.0, 93.0, 39.0, { zone: 'footer-left-2' }),
+      mca: makeLogoBox('mca', 192.0, 97.0, 31.0, { zone: 'footer-left-3' }),
+      msme: makeLogoBox('msme', 278.0, 97.0, 31.0, { zone: 'footer-left-4' })
+    },
     protectedZones: [
       { label: 'letterheadTop', x: 0, y: 705, width: 595.28, height: 137 },
       { label: 'letterBody', x: 38, y: 175, width: 520, height: 525 },
-      { label: 'letterSignatureRight', x: 340, y: 72, width: 220, height: 105 },
-      { label: 'letterFooter', x: 0, y: 0, width: 595.28, height: 70 }
+      { label: 'letterSignatureRight', x: 395, y: 72, width: 165, height: 155 },
+      { label: 'letterFooter', x: 0, y: 0, width: 595.28, height: 74 }
     ]
   },
 

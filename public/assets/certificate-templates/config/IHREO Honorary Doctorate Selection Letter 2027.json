@@ -55,7 +55,45 @@
     "mca",
     "msme"
   ],
-  "approvedLogos": [],
-  "requiresManualReview": true,
-  "logoPlacements": {}
+  "approvedLogos": [
+    "g20",
+    "niti",
+    "mca",
+    "msme"
+  ],
+  "requiresManualReview": false,
+  "logoPlacements": {
+    "g20": {
+      "x": 42,
+      "y": 96,
+      "width": 69.89,
+      "height": 33,
+      "visible": true,
+      "zone": "footer-left-1"
+    },
+    "niti": {
+      "x": 128,
+      "y": 93,
+      "width": 47.74,
+      "height": 39,
+      "visible": true,
+      "zone": "footer-left-2"
+    },
+    "mca": {
+      "x": 192,
+      "y": 97,
+      "width": 69.73,
+      "height": 31,
+      "visible": true,
+      "zone": "footer-left-3"
+    },
+    "msme": {
+      "x": 278,
+      "y": 97,
+      "width": 85.75,
+      "height": 31,
+      "visible": true,
+      "zone": "footer-left-4"
+    }
+  }
 }
