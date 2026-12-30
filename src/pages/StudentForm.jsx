@@ -8,10 +8,12 @@ const DEFAULT_CERTIFICATE_TEMPLATES = [
   { id: 'Certificate of Appreciation', label: 'Certificate of Appreciation', category: 'Appreciation', previewUrl: '/assets/certificate-templates/Certificate%20of%20Appreciation.png' },
   { id: 'INDIAN SCIENTIST AWARD', label: 'Indian Scientist Award', category: 'Honorary Awards', previewUrl: '/assets/certificate-templates/INDIAN%20SCIENTIST%20AWARD.png' },
   { id: 'INTERNATIONAL BUSINESS EXCELLENCE AWARD', label: 'International Business Excellence Award', category: 'Honorary Awards', previewUrl: '/assets/certificate-templates/INTERNATIONAL%20BUSINESS%20EXCELLENCE%20AWARD.png' },
+  { id: 'INTERNATIONAL WOMEN ICON AWARD', label: 'International Women Icon Award', category: 'Honorary Awards', previewUrl: '/assets/certificate-templates/INTERNATIONAL%20WOMEN%20ICON%20AWARD.png' },
   { id: 'BHARTIYA GAURAV RATAN SAMMAN', label: 'Bhartiya Gaurav Ratan Samman', category: 'Honorary Awards', previewUrl: '/assets/certificate-templates/BHARTIYA%20GAURAV%20RATAN%20SAMMAN.png' },
   { id: 'RASHTRIYA GAURAV RATAN SAMMAN', label: 'Rashtriya Gaurav Ratan Samman', category: 'Honorary Awards', previewUrl: '/assets/certificate-templates/RASHTRIYA%20GAURAV%20RATAN%20SAMMAN.png' },
   { id: 'RASHTRIYA PADMA SHREE SAMMAN', label: 'Rashtriya Padma Shree Samman', category: 'Honorary Awards', previewUrl: '/assets/certificate-templates/RASHTRIYA%20PADMA%20SHREE%20SAMMAN.png' },
   { id: 'Bhartiya Padma Bhushan Samman', label: 'Bhartiya Padma Bhushan Samman', category: 'Honorary Awards', previewUrl: '/assets/certificate-templates/Bhartiya%20Padma%20Bhushan%20Samman.png' },
+  { id: 'bhartiya-padma-bhushan-samman-new', label: 'BHARTIYA PADMA BHUSHAN SAMMAN', category: 'Honorary Awards', previewUrl: '/assets/certificate-templates/bhartiya-padma-bhushan-samman-new.png' },
   { id: 'ARYA BHUSHAN SAMAJ SEVA AWARD', label: 'Arya Bhushan Samaj Seva Award', category: 'Honorary Awards', previewUrl: '/assets/certificate-templates/ARYA%20BHUSHAN%20SAMAJ%20SEVA%20AWARD.png' },
   { id: 'Doctorate IHREO', label: 'Honorary Doctorate Award', category: 'Academic & Honorary', previewUrl: '/assets/certificate-templates/Doctorate%20IHREO.png' },
   { id: 'IHREO Honorary Doctorate Selection Letter 2027', label: 'IHREO Honorary Doctorate Selection Letter 2027', category: 'Academic & Honorary', previewUrl: '/assets/certificate-templates/IHREO%20Honorary%20Doctorate%20Selection%20Letter%202027.png' },
@@ -285,6 +287,20 @@ const StudentForm = () => {
     };
 
     const PHOTO_CONFIGS = {
+      'international-women-icon-award': {
+        innerX: 255.66,
+        innerY: 435.56,
+        innerWidth: 83.97,
+        innerHeight: 83.97,
+        cornerRadius: 41.985,
+        frameX: 255.66,
+        frameY: 435.56,
+        frameWidth: 83.97,
+        frameHeight: 83.97,
+        frameRadius: 41.985,
+        borderWidth: 0.75,
+        borderColor: '#9A7420'
+      },
       'indian-scientist-award': {
         innerX: 251.24,
         innerY: 351.56,
@@ -354,6 +370,20 @@ const StudentForm = () => {
         frameRadius: 10.5,
         borderWidth: 2.0,
         borderColor: '#754805'
+      },
+      'bhartiya-padma-bhushan-samman-new': {
+        innerX: 250.04,
+        innerY: 428.44,
+        innerWidth: 95.21,
+        innerHeight: 113.95,
+        cornerRadius: 6.38,
+        frameX: 248.91,
+        frameY: 427.32,
+        frameWidth: 97.46,
+        frameHeight: 116.20,
+        frameRadius: 7.50,
+        borderWidth: 2.25,
+        borderColor: '#8F6A17'
       },
       'bhartiya-padma-bhushan-samman': {
         innerX: 244.4287,
@@ -586,6 +616,86 @@ const StudentForm = () => {
         ctx.font = `${Math.round(10.0 * scaleX)}px Arial, Helvetica, sans-serif`;
         ctx.fillStyle = '#171723';
         ctx.fillText(`Date of Issue : ${dateFormatted}`, pW / 2, (856.13 - 129.59) * scaleY);
+      } else if (lowerId.includes('women') && lowerId.includes('icon')) {
+        const scaleX = pW / 595.28;
+        const scaleY = pH / 841.89;
+
+        const cinNo = formData.cin_no || 'U85499DL2025NPL459383';
+        const licenceNo = formData.licence_no || '176566';
+        const slNo = formData.serial_no || (formData.refno ? (formData.refno.includes('459383') ? formData.refno : `459383/${formData.refno.replace(/^IHREO\/?/, 'IHREO')}`) : '459383/IHREO0218');
+        const regNo = formData.reg_no || '459383';
+        const cleanCertNo = String(formData.certificateNumber || slNo.replace('IHREO/', 'IHREO/CERT/') || 'IHREO/CERT/2026/0218').replace(/WCAEO/gi, 'IHREO');
+
+        ctx.fillStyle = '#141414';
+        ctx.font = `${8.8 * scaleX}px Arial, Helvetica, sans-serif`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(`CIN NO:- ${cinNo}`, 68.0 * scaleX, (841.89 - 767.0) * scaleY);
+        ctx.fillText(`Licence No:- ${licenceNo}`, 68.0 * scaleX, (841.89 - 756.0) * scaleY);
+        ctx.fillText(`Sl. No. ${slNo}`, 68.0 * scaleX, (841.89 - 745.0) * scaleY);
+        ctx.fillText(`Reg No. ${regNo}`, 68.0 * scaleX, (841.89 - 734.0) * scaleY);
+
+        const verifyUrl = `${window.location.origin}/verify?cert=${encodeURIComponent(cleanCertNo)}`;
+        QRCode.toDataURL(verifyUrl, { margin: 1, width: Math.max(120, Math.round(56.0 * scaleX)), errorCorrectionLevel: 'M' })
+          .then((qrDataUrl) => {
+            const qImg = new Image();
+            qImg.onload = () => {
+              ctx.drawImage(qImg, 468.0 * scaleX, (841.89 - 716.0 - 56.0) * scaleY, 56.0 * scaleX, 56.0 * scaleY);
+            };
+            qImg.src = qrDataUrl;
+          })
+          .catch(() => {});
+
+        if (formData.photoUrl) {
+          const pImg = new Image();
+          pImg.onload = () => {
+            renderPhotoOnCanvas(ctx, pImg, PHOTO_CONFIGS['international-women-icon-award'], scaleX, scaleY, 841.89, formData.focalPoint);
+          };
+          pImg.src = formData.photoUrl;
+        }
+
+        const rawName = String(formData.fullName || 'Recipient Full Name').trim();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        let nameSize = 27.0;
+        ctx.font = `italic bold ${nameSize * scaleX}px "Times New Roman", serif`;
+        while (nameSize > 12.0 && ctx.measureText(rawName).width > 280 * scaleX) {
+          nameSize -= 0.5;
+          ctx.font = `italic bold ${nameSize * scaleX}px "Times New Roman", serif`;
+        }
+        ctx.fillStyle = '#5A1426';
+        ctx.fillText(rawName, pW / 2, (841.89 - 371.1) * scaleY);
+
+        const rawCat = String(formData.category || formData.awardSubject || formData.subject || 'Women Leadership').trim() || 'Women Leadership';
+
+        const catHeadline = `Award Category: ${rawCat}`;
+        let chSize = 13.5;
+        ctx.font = `bold ${chSize * scaleX}px "Times New Roman", serif`;
+        while (chSize > 8.5 && ctx.measureText(catHeadline).width > 430 * scaleX) {
+          chSize -= 0.25;
+          ctx.font = `bold ${chSize * scaleX}px "Times New Roman", serif`;
+        }
+        ctx.fillStyle = '#9A7420';
+        ctx.fillText(catHeadline, pW / 2, (841.89 - 336.6) * scaleY);
+
+        const fieldLine = `in the field of ${rawCat}.`;
+        let flSize = 12.37;
+        ctx.font = `${flSize * scaleX}px "Times New Roman", serif`;
+        while (flSize > 8.5 && ctx.measureText(fieldLine).width > 430 * scaleX) {
+          flSize -= 0.25;
+          ctx.font = `${flSize * scaleX}px "Times New Roman", serif`;
+        }
+        ctx.fillStyle = '#2B2320';
+        ctx.fillText(fieldLine, pW / 2, (841.89 - 282.63) * scaleY);
+
+        const footerMeta = `Date of Issue: ${dateFormatted} | Certificate No.: ${cleanCertNo}`;
+        let metaSize = 10.5;
+        ctx.font = `${metaSize * scaleX}px "Times New Roman", serif`;
+        while (metaSize > 7.5 && ctx.measureText(footerMeta).width > 430 * scaleX) {
+          metaSize -= 0.25;
+          ctx.font = `${metaSize * scaleX}px "Times New Roman", serif`;
+        }
+        ctx.fillText(footerMeta, pW / 2, (841.89 - 140.0) * scaleY);
       } else if (lowerId.includes('international') || (lowerId.includes('business') && lowerId.includes('excellence'))) {
         const scaleX = pW / 595.28;
         const scaleY = pH / 841.89;
@@ -861,6 +971,86 @@ const StudentForm = () => {
         ctx.font = `bold ${10.75 * scaleX}px "Times New Roman", serif`;
         ctx.fillStyle = '#59482c';
         ctx.fillText(`Date of Issue: ${dateFormatted}`, pW / 2, (841.89 - 149.0) * scaleY);
+      } else if (lowerId.includes('padma-bhushan-samman-new') || (lowerId.includes('bhushan') && (lowerId.includes('-new') || lowerId.includes('updated')))) {
+        const scaleX = pW / 595.28;
+        const scaleY = pH / 841.89;
+
+        const cinNo = formData.cin_no || 'U85499DL2025NPL459383';
+        const licNo = formData.licence_no || '176566';
+        const slNo = formData.serial_no || (formData.refno ? (formData.refno.includes('459383') ? formData.refno : `459383/${formData.refno.replace(/^IHREO\/?/, 'IHREO')}`) : '459383/IHREO0218');
+        const regNo = formData.reg_no || '459383';
+        const cleanCertNo = String(formData.certificateNumber || slNo.replace('IHREO/', 'IHREO/CERT/') || 'IHREO/CERT/2026/0218').replace(/WCAEO/gi, 'IHREO');
+
+        ctx.fillStyle = '#141414';
+        ctx.font = `${8.8 * scaleX}px Arial, Helvetica, sans-serif`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(`CIN NO:- ${cinNo}`, 74.0 * scaleX, (841.89 - 772.0) * scaleY);
+        ctx.fillText(`Licence No:- ${licNo}`, 74.0 * scaleX, (841.89 - 761.0) * scaleY);
+        ctx.fillText(`Sl. No. ${slNo}`, 74.0 * scaleX, (841.89 - 750.0) * scaleY);
+        ctx.fillText(`Reg No. ${regNo}`, 74.0 * scaleX, (841.89 - 739.0) * scaleY);
+
+        const verifyUrl = `${window.location.origin}/verify?cert=${encodeURIComponent(cleanCertNo)}`;
+        QRCode.toDataURL(verifyUrl, { margin: 1, width: Math.max(120, Math.round(54.0 * scaleX)), errorCorrectionLevel: 'M' })
+          .then((qrDataUrl) => {
+            const qImg = new Image();
+            qImg.onload = () => {
+              ctx.drawImage(qImg, 468.0 * scaleX, (841.89 - 720.0 - 54.0) * scaleY, 54.0 * scaleX, 54.0 * scaleY);
+            };
+            qImg.src = qrDataUrl;
+          })
+          .catch(() => {});
+
+        if (formData.photoUrl) {
+          const pImg = new Image();
+          pImg.onload = () => {
+            renderPhotoOnCanvas(ctx, pImg, PHOTO_CONFIGS['bhartiya-padma-bhushan-samman-new'], scaleX, scaleY, 841.89, formData.focalPoint);
+          };
+          pImg.src = formData.photoUrl;
+        }
+
+        const rawName = String(formData.fullName || 'Recipient Full Name').trim();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        let nameSize = 27.0;
+        ctx.font = `italic bold ${nameSize * scaleX}px "Times New Roman", serif`;
+        while (nameSize > 12.0 && ctx.measureText(rawName).width > 280 * scaleX) {
+          nameSize -= 0.5;
+          ctx.font = `italic bold ${nameSize * scaleX}px "Times New Roman", serif`;
+        }
+        ctx.fillStyle = '#6D1630';
+        ctx.fillText(rawName, pW / 2, (841.89 - 371.1) * scaleY);
+
+        const rawCat = String(formData.category || formData.awardSubject || formData.subject || 'Social Service & Leadership').trim() || 'Social Service & Leadership';
+
+        const catHeadline = `Award Category: ${rawCat}`;
+        let chSize = 13.5;
+        ctx.font = `bold ${chSize * scaleX}px "Times New Roman", serif`;
+        while (chSize > 8.5 && ctx.measureText(catHeadline).width > 420 * scaleX) {
+          chSize -= 0.25;
+          ctx.font = `bold ${chSize * scaleX}px "Times New Roman", serif`;
+        }
+        ctx.fillStyle = '#8F6A17';
+        ctx.fillText(catHeadline, pW / 2, (841.89 - 338.1) * scaleY);
+
+        const fieldLine = `nation in the field of ${rawCat}.`;
+        let flSize = 13.12;
+        ctx.font = `${flSize * scaleX}px "Times New Roman", serif`;
+        while (flSize > 8.5 && ctx.measureText(fieldLine).width > 420 * scaleX) {
+          flSize -= 0.25;
+          ctx.font = `${flSize * scaleX}px "Times New Roman", serif`;
+        }
+        ctx.fillStyle = '#262626';
+        ctx.fillText(fieldLine, pW / 2, (841.89 - 281.13) * scaleY);
+
+        const footerMeta = `Date of Issue: ${dateFormatted} | Certificate No.: ${cleanCertNo}`;
+        let metaSize = 10.5;
+        ctx.font = `${metaSize * scaleX}px "Times New Roman", serif`;
+        while (metaSize > 7.5 && ctx.measureText(footerMeta).width > 420 * scaleX) {
+          metaSize -= 0.25;
+          ctx.font = `${metaSize * scaleX}px "Times New Roman", serif`;
+        }
+        ctx.fillText(footerMeta, pW / 2, (841.89 - 131.19) * scaleY);
       } else if (lowerId.includes('padma')) {
         const scaleX = pW / 597.20;
         const scaleY = pH / 843.92;

@@ -73,11 +73,13 @@ export const resolveAppDomain = (customDomain) => {
 export const getAwardTitle = (templateId) => {
   const lower = String(templateId || '').toLowerCase();
   if (lower.includes('appreciation')) return 'Certificate of Appreciation';
+  if (lower.includes('women') && lower.includes('icon')) return 'International Women Icon Award';
   if (lower.includes('scientist')) return 'Indian Scientist Award';
   if (lower.includes('international') || (lower.includes('business') && lower.includes('excellence'))) return 'International Business Excellence Award';
   if (lower.includes('rashtriya') && (lower.includes('gaurav') || lower.includes('ratan'))) return 'Rashtriya Gaurav Ratan Samman';
   if (lower.includes('gaurav') || lower.includes('ratan')) return 'Bhartiya Gaurav Ratan Samman';
   if (lower.includes('shree') || (lower.includes('rashtriya') && lower.includes('padma'))) return 'Rashtriya Padma Shree Samman';
+  if (lower.includes('bhushan') && (lower.includes('-new') || lower.includes('updated'))) return 'BHARTIYA PADMA BHUSHAN SAMMAN';
   if (lower.includes('padma')) return 'Bhartiya Padma Bhushan Samman';
   if (lower.includes('arya') || lower.includes('samaj')) return 'Arya Bhushan Samaj Seva Award';
   if (lower.includes('selection letter') || (lower.includes('doctorate') && lower.includes('letter'))) return 'IHREO Honorary Doctorate Selection Letter 2027';
@@ -90,6 +92,7 @@ export const getAwardTitle = (templateId) => {
 export const getAwardCategory = (templateId) => {
   const lower = String(templateId || '').toLowerCase();
   if (lower.includes('appreciation')) return 'Appreciation';
+  if (lower.includes('women') && lower.includes('icon')) return 'Honorary Awards';
   if (lower.includes('scientist')) return 'Honorary Awards';
   if (lower.includes('international') || (lower.includes('business') && lower.includes('excellence'))) return 'Honorary Awards';
   if (lower.includes('gaurav') || lower.includes('ratan') || lower.includes('shree') || (lower.includes('rashtriya') && lower.includes('padma')) || lower.includes('padma') || lower.includes('arya') || lower.includes('samaj')) return 'Honorary Awards';
@@ -127,6 +130,14 @@ export const getAvailableTemplates = () => {
       previewUrl: '/assets/certificate-templates/INTERNATIONAL%20BUSINESS%20EXCELLENCE%20AWARD.png'
     },
     {
+      id: 'INTERNATIONAL WOMEN ICON AWARD',
+      filename: 'INTERNATIONAL WOMEN ICON AWARD.pdf',
+      label: 'International Women Icon Award',
+      category: 'Honorary Awards',
+      hasConfig: true,
+      previewUrl: '/assets/certificate-templates/INTERNATIONAL%20WOMEN%20ICON%20AWARD.png'
+    },
+    {
       id: 'BHARTIYA GAURAV RATAN SAMMAN',
       filename: 'BHARTIYA GAURAV RATAN SAMMAN.pdf',
       label: 'Bhartiya Gaurav Ratan Samman',
@@ -157,6 +168,14 @@ export const getAvailableTemplates = () => {
       category: 'Honorary Awards',
       hasConfig: true,
       previewUrl: '/assets/certificate-templates/Bhartiya%20Padma%20Bhushan%20Samman.png'
+    },
+    {
+      id: 'bhartiya-padma-bhushan-samman-new',
+      filename: 'bhartiya-padma-bhushan-samman-new.pdf',
+      label: 'BHARTIYA PADMA BHUSHAN SAMMAN',
+      category: 'Honorary Awards',
+      hasConfig: true,
+      previewUrl: '/assets/certificate-templates/bhartiya-padma-bhushan-samman-new.png'
     },
     {
       id: 'ARYA BHUSHAN SAMAJ SEVA AWARD',
@@ -335,6 +354,20 @@ const drawRoundedRect = (ctx, x, y, width, height, radius) => {
 // ── Unified Photo Configurations for All Templates ─────────────────────────
 // Measured from original reference PDF vector streams (centerline & inner aperture)
 export const PHOTO_CONFIGS = {
+  'international-women-icon-award': {
+    innerX: 255.66,
+    innerY: 435.56,
+    innerWidth: 83.97,
+    innerHeight: 83.97,
+    cornerRadius: 41.985,
+    frameX: 255.66,
+    frameY: 435.56,
+    frameWidth: 83.97,
+    frameHeight: 83.97,
+    frameRadius: 41.985,
+    borderWidth: 0.75,
+    borderColor: '#9A7420'
+  },
   'indian-scientist-award': {
     innerX: 251.24,
     innerY: 351.56,
@@ -404,6 +437,20 @@ export const PHOTO_CONFIGS = {
     frameRadius: 10.5,
     borderWidth: 2.0,
     borderColor: '#754805'
+  },
+  'bhartiya-padma-bhushan-samman-new': {
+    innerX: 250.04,
+    innerY: 428.44,
+    innerWidth: 95.21,
+    innerHeight: 113.95,
+    cornerRadius: 6.38,
+    frameX: 248.91,
+    frameY: 427.32,
+    frameWidth: 97.46,
+    frameHeight: 116.20,
+    frameRadius: 7.50,
+    borderWidth: 2.25,
+    borderColor: '#8F6A17'
   },
   'bhartiya-padma-bhushan-samman': {
     innerX: 244.4287,
@@ -1757,6 +1804,234 @@ const renderCertificateOfAppreciation = async (baseDoc, page, studentData) => {
   // STRICT REQUIREMENT: NO PHOTO, NO QR CODE, NO DATES OR IDENTIFICATION NUMBERS
 };
 
+// ── 6c. Render International Women Icon Award (A4 Portrait) ─────────────────
+const renderInternationalWomenIconAward = async (baseDoc, page, studentData, customDomain) => {
+  const { width: pW } = page.getSize();
+  const fontHelv = await baseDoc.embedFont(StandardFonts.Helvetica);
+  const fontTimes = await baseDoc.embedFont(StandardFonts.TimesRoman);
+  const fontTimesBold = await baseDoc.embedFont(StandardFonts.TimesRomanBold);
+  const fontTimesBoldItalic = await baseDoc.embedFont(StandardFonts.TimesRomanBoldItalic);
+
+  const cinNo = studentData.cin_no || 'U85499DL2025NPL459383';
+  const licenceNo = studentData.licence_no || '176566';
+  const regNo = studentData.reg_no || '459383';
+
+  let rawSlNo = studentData.serial_no || studentData.refno || '459383/IHREO0218';
+  let formattedSlNo = String(rawSlNo).trim();
+  if (!formattedSlNo.includes('459383') && !formattedSlNo.includes('/')) {
+    formattedSlNo = `459383/${formattedSlNo}`;
+  }
+  const cleanCertNo = String(studentData.certificateNumber || formattedSlNo.replace('IHREO/', 'IHREO/CERT/') || 'IHREO/CERT/2026/0218').replace(/WCAEO/gi, 'IHREO');
+
+  // 1. Top-Left 4 Identification Lines cleanly inside top/left ornamental borders
+  const idSize = 8.8;
+  const idColor = rgb(0.08, 0.08, 0.08);
+  page.drawText(`CIN NO:- ${cinNo}`, { x: 68.0, y: 767.0, size: idSize, font: fontHelv, color: idColor });
+  page.drawText(`Licence No:- ${licenceNo}`, { x: 68.0, y: 756.0, size: idSize, font: fontHelv, color: idColor });
+  page.drawText(`Sl. No. ${formattedSlNo}`, { x: 68.0, y: 745.0, size: idSize, font: fontHelv, color: idColor });
+  page.drawText(`Reg No. ${regNo}`, { x: 68.0, y: 734.0, size: idSize, font: fontHelv, color: idColor });
+
+  // 2. Top-Right Dynamic QR Code linking to existing verification URL
+  try {
+    const domain = resolveAppDomain(customDomain);
+    const verifyUrl = `${domain}/verify?cert=${encodeURIComponent(cleanCertNo)}`;
+    const qrBuf = await QRCode.toBuffer(verifyUrl, { type: 'png', margin: 1, width: 220, errorCorrectionLevel: 'M' });
+    const qrImg = await baseDoc.embedPng(qrBuf);
+    page.drawImage(qrImg, {
+      x: 468.0,
+      y: 716.0,
+      width: 56.0,
+      height: 56.0
+    });
+  } catch (qrErr) {
+    console.warn('Women Icon QR code warning:', qrErr.message);
+  }
+
+  // 3. Recipient Photo cropped into exact inner circular gold frame
+  await renderPhotoWithNativeClip(baseDoc, page, studentData, PHOTO_CONFIGS['international-women-icon-award']);
+
+  // 4. Dynamic Recipient Name (centered over gold underline at y = 371.1 pt, burgundy bold italic serif)
+  const maroonColor = rgb(0.3529, 0.0784, 0.1490); // #5A1426
+  const goldColor = rgb(0.6039, 0.4549, 0.1255); // #9A7420
+  const bodyBrown = rgb(0.1686, 0.1373, 0.1255); // #2B2320
+
+  const nameStr = String(studentData.fullName || studentData.full_name || 'Recipient Name').trim();
+  let nameSize = 27.0;
+  while (nameSize > 12.0 && fontTimesBoldItalic.widthOfTextAtSize(nameStr, nameSize) > 280) {
+    nameSize -= 0.5;
+  }
+  const nameW = fontTimesBoldItalic.widthOfTextAtSize(nameStr, nameSize);
+  page.drawText(nameStr, {
+    x: (pW - nameW) / 2,
+    y: 371.1,
+    size: nameSize,
+    font: fontTimesBoldItalic,
+    color: maroonColor
+  });
+
+  // 5. Dynamic Award Category in BOTH places ("Award Category: ..." & "in the field of ....")
+  const rawCat = String(studentData.category || studentData.awardSubject || studentData.award_subject || 'Women Leadership').trim() || 'Women Leadership';
+
+  const catHeadline = `Award Category: ${rawCat}`;
+  let catHeadlineSize = 13.5;
+  while (catHeadlineSize > 8.5 && fontTimesBold.widthOfTextAtSize(catHeadline, catHeadlineSize) > 430) {
+    catHeadlineSize -= 0.25;
+  }
+  const chW = fontTimesBold.widthOfTextAtSize(catHeadline, catHeadlineSize);
+  page.drawText(catHeadline, {
+    x: (pW - chW) / 2,
+    y: 336.6,
+    size: catHeadlineSize,
+    font: fontTimesBold,
+    color: goldColor
+  });
+
+  const fieldLine = `in the field of ${rawCat}.`;
+  let fieldSize = 12.37;
+  while (fieldSize > 8.5 && fontTimes.widthOfTextAtSize(fieldLine, fieldSize) > 430) {
+    fieldSize -= 0.25;
+  }
+  const flW = fontTimes.widthOfTextAtSize(fieldLine, fieldSize);
+  page.drawText(fieldLine, {
+    x: (pW - flW) / 2,
+    y: 282.63,
+    size: fieldSize,
+    font: fontTimes,
+    color: bodyBrown
+  });
+
+  // 6. Dynamic Date of Issue & Certificate No. centered cleanly at y = 140.0 pt
+  const rawDate = studentData.letterIssuedAt || studentData.issue_date || new Date();
+  const dateFormatted = formatIssueDate(rawDate, 'DD-MM-YYYY');
+  const footerMeta = `Date of Issue: ${dateFormatted} | Certificate No.: ${cleanCertNo}`;
+  let metaSize = 10.5;
+  while (metaSize > 7.5 && fontTimes.widthOfTextAtSize(footerMeta, metaSize) > 430) {
+    metaSize -= 0.25;
+  }
+  const metaW = fontTimes.widthOfTextAtSize(footerMeta, metaSize);
+  page.drawText(footerMeta, {
+    x: (pW - metaW) / 2,
+    y: 140.0,
+    size: metaSize,
+    font: fontTimes,
+    color: bodyBrown
+  });
+};
+
+// ── 6d. Render Bhartiya Padma Bhushan Samman (New A4 Portrait Design) ───────
+const renderBhartiyaPadmaBhushanNew = async (baseDoc, page, studentData, customDomain) => {
+  const { width: pW } = page.getSize();
+  const fontHelv = await baseDoc.embedFont(StandardFonts.Helvetica);
+  const fontTimes = await baseDoc.embedFont(StandardFonts.TimesRoman);
+  const fontTimesBold = await baseDoc.embedFont(StandardFonts.TimesRomanBold);
+  const fontTimesBoldItalic = await baseDoc.embedFont(StandardFonts.TimesRomanBoldItalic);
+
+  const cinNo = studentData.cin_no || 'U85499DL2025NPL459383';
+  const licenceNo = studentData.licence_no || '176566';
+  const regNo = studentData.reg_no || '459383';
+
+  let rawSlNo = studentData.serial_no || studentData.refno || '459383/IHREO0218';
+  let formattedSlNo = String(rawSlNo).trim();
+  if (!formattedSlNo.includes('459383') && !formattedSlNo.includes('/')) {
+    formattedSlNo = `459383/${formattedSlNo}`;
+  }
+  const cleanCertNo = String(studentData.certificateNumber || formattedSlNo.replace('IHREO/', 'IHREO/CERT/') || 'IHREO/CERT/2026/0218').replace(/WCAEO/gi, 'IHREO');
+
+  // 1. Top-Left 4 Identification Lines cleanly clear of corner flourishes & swirl column
+  const idSize = 8.8;
+  const idColor = rgb(0.08, 0.08, 0.08);
+  page.drawText(`CIN NO:- ${cinNo}`, { x: 74.0, y: 772.0, size: idSize, font: fontHelv, color: idColor });
+  page.drawText(`Licence No:- ${licenceNo}`, { x: 74.0, y: 761.0, size: idSize, font: fontHelv, color: idColor });
+  page.drawText(`Sl. No. ${formattedSlNo}`, { x: 74.0, y: 750.0, size: idSize, font: fontHelv, color: idColor });
+  page.drawText(`Reg No. ${regNo}`, { x: 74.0, y: 739.0, size: idSize, font: fontHelv, color: idColor });
+
+  // 2. Top-Right Dynamic QR Code linking to existing verification URL
+  try {
+    const domain = resolveAppDomain(customDomain);
+    const verifyUrl = `${domain}/verify?cert=${encodeURIComponent(cleanCertNo)}`;
+    const qrBuf = await QRCode.toBuffer(verifyUrl, { type: 'png', margin: 1, width: 220, errorCorrectionLevel: 'M' });
+    const qrImg = await baseDoc.embedPng(qrBuf);
+    page.drawImage(qrImg, {
+      x: 468.0,
+      y: 720.0,
+      width: 54.0,
+      height: 54.0
+    });
+  } catch (qrErr) {
+    console.warn('Bhushan New QR code warning:', qrErr.message);
+  }
+
+  // 3. Recipient Photo inside original rounded rectangular gold frame (#8F6A17)
+  await renderPhotoWithNativeClip(baseDoc, page, studentData, PHOTO_CONFIGS['bhartiya-padma-bhushan-samman-new']);
+
+  // 4. Dynamic Recipient Name (centered above gold underline at y = 371.1 pt, burgundy script-serif)
+  const maroonColor = rgb(0.4275, 0.0863, 0.1882); // #6D1630
+  const goldColor = rgb(0.5608, 0.4157, 0.0902); // #8F6A17
+  const bodyCharcoal = rgb(0.149, 0.149, 0.149); // #262626
+
+  const nameStr = String(studentData.fullName || studentData.full_name || 'Recipient Name').trim();
+  let nameSize = 27.0;
+  while (nameSize > 12.0 && fontTimesBoldItalic.widthOfTextAtSize(nameStr, nameSize) > 280) {
+    nameSize -= 0.5;
+  }
+  const nameW = fontTimesBoldItalic.widthOfTextAtSize(nameStr, nameSize);
+  page.drawText(nameStr, {
+    x: (pW - nameW) / 2,
+    y: 371.1,
+    size: nameSize,
+    font: fontTimesBoldItalic,
+    color: maroonColor
+  });
+
+  // 5. Dynamic Award Category in BOTH places ("Award Category: ..." & "nation in the field of ....")
+  const rawCat = String(studentData.category || studentData.awardSubject || studentData.award_subject || 'Social Service & Leadership').trim() || 'Social Service & Leadership';
+
+  const catHeadline = `Award Category: ${rawCat}`;
+  let catHeadlineSize = 13.5;
+  while (catHeadlineSize > 8.5 && fontTimesBold.widthOfTextAtSize(catHeadline, catHeadlineSize) > 420) {
+    catHeadlineSize -= 0.25;
+  }
+  const chW = fontTimesBold.widthOfTextAtSize(catHeadline, catHeadlineSize);
+  page.drawText(catHeadline, {
+    x: (pW - chW) / 2,
+    y: 338.1,
+    size: catHeadlineSize,
+    font: fontTimesBold,
+    color: goldColor
+  });
+
+  const fieldLine = `nation in the field of ${rawCat}.`;
+  let fieldSize = 13.12;
+  while (fieldSize > 8.5 && fontTimes.widthOfTextAtSize(fieldLine, fieldSize) > 420) {
+    fieldSize -= 0.25;
+  }
+  const flW = fontTimes.widthOfTextAtSize(fieldLine, fieldSize);
+  page.drawText(fieldLine, {
+    x: (pW - flW) / 2,
+    y: 281.13,
+    size: fieldSize,
+    font: fontTimes,
+    color: bodyCharcoal
+  });
+
+  // 6. Dynamic Date of Issue & Certificate No. centered cleanly above IHREO medallion
+  const rawDate = studentData.letterIssuedAt || studentData.issue_date || new Date();
+  const dateFormatted = formatIssueDate(rawDate, 'DD-MM-YYYY');
+  const footerMeta = `Date of Issue: ${dateFormatted} | Certificate No.: ${cleanCertNo}`;
+  let metaSize = 10.5;
+  while (metaSize > 7.5 && fontTimes.widthOfTextAtSize(footerMeta, metaSize) > 420) {
+    metaSize -= 0.25;
+  }
+  const metaW = fontTimes.widthOfTextAtSize(footerMeta, metaSize);
+  page.drawText(footerMeta, {
+    x: (pW - metaW) / 2,
+    y: 131.19,
+    size: metaSize,
+    font: fontTimes,
+    color: bodyCharcoal
+  });
+};
+
 // ── Master Dispatcher: Render PDF ───────────────────────────────────────────
 export const renderIhreDocPdf = async (studentData, templateId, customDomain) => {
   let pdfTemplatePath = findTemplateFile(templateId, ['.pdf', '.png']) || findTemplateFile('Doctorate IHREO', ['.pdf']);
@@ -1783,6 +2058,8 @@ export const renderIhreDocPdf = async (studentData, templateId, customDomain) =>
     await renderCertificateOfAppreciation(baseDoc, page, studentData);
   } else if (lower.includes('selection letter') || (lower.includes('doctorate') && lower.includes('letter'))) {
     await renderHonoraryDoctorateSelectionLetter(baseDoc, page, studentData);
+  } else if (lower.includes('women') && lower.includes('icon')) {
+    await renderInternationalWomenIconAward(baseDoc, page, studentData, customDomain);
   } else if (lower.includes('scientist')) {
     await renderIndianScientistAward(baseDoc, page, studentData, customDomain);
   } else if (lower.includes('international') || (lower.includes('business') && lower.includes('excellence'))) {
@@ -1793,6 +2070,8 @@ export const renderIhreDocPdf = async (studentData, templateId, customDomain) =>
     await renderBhartiyaGauravRatan(baseDoc, page, studentData, customDomain);
   } else if (lower.includes('shree') || (lower.includes('rashtriya') && lower.includes('padma'))) {
     await renderRashtriyaPadmaShree(baseDoc, page, studentData, customDomain);
+  } else if (lower.includes('padma-bhushan-samman-new') || (lower.includes('bhushan') && (lower.includes('-new') || lower.includes('updated')))) {
+    await renderBhartiyaPadmaBhushanNew(baseDoc, page, studentData, customDomain);
   } else if (lower.includes('padma')) {
     await renderPadmaBhushan(baseDoc, page, studentData, customDomain);
   } else if (lower.includes('arya') || lower.includes('samaj')) {
@@ -1832,14 +2111,16 @@ export const generateCertificate = async (studentData, templateId, customDomain)
     try {
       const isAppreciation = String(templateId || '').toLowerCase().includes('appreciation');
       const isSelectionLetter = !isAppreciation && (String(templateId || '').toLowerCase().includes('selection letter') || (String(templateId || '').toLowerCase().includes('doctorate') && String(templateId || '').toLowerCase().includes('letter')));
-      const isIndianScientist = !isAppreciation && !isSelectionLetter && String(templateId || '').toLowerCase().includes('scientist');
-      const isInternationalBusiness = !isAppreciation && !isSelectionLetter && !isIndianScientist && (String(templateId || '').toLowerCase().includes('international') || (String(templateId || '').toLowerCase().includes('business') && String(templateId || '').toLowerCase().includes('excellence')));
-      const isRashtriyaGaurav = !isAppreciation && !isSelectionLetter && !isIndianScientist && !isInternationalBusiness && String(templateId || '').toLowerCase().includes('rashtriya') && (String(templateId || '').toLowerCase().includes('gaurav') || String(templateId || '').toLowerCase().includes('ratan'));
-      const isGaurav = !isAppreciation && !isSelectionLetter && !isIndianScientist && !isInternationalBusiness && !isRashtriyaGaurav && (String(templateId || '').toLowerCase().includes('gaurav') || String(templateId || '').toLowerCase().includes('ratan'));
-      const isShree = !isAppreciation && !isSelectionLetter && !isIndianScientist && !isInternationalBusiness && !isRashtriyaGaurav && !isGaurav && (String(templateId || '').toLowerCase().includes('shree') || (String(templateId || '').toLowerCase().includes('rashtriya') && String(templateId || '').toLowerCase().includes('padma')));
-      const isPadma = !isAppreciation && !isSelectionLetter && !isIndianScientist && !isInternationalBusiness && !isRashtriyaGaurav && !isGaurav && !isShree && String(templateId || '').toLowerCase().includes('padma');
-      const isArya = !isAppreciation && !isSelectionLetter && !isIndianScientist && !isInternationalBusiness && !isRashtriyaGaurav && !isGaurav && (String(templateId || '').toLowerCase().includes('arya') || String(templateId || '').toLowerCase().includes('samaj'));
-      const basePngPath = findTemplateFile(templateId, ['.png']) || (isAppreciation ? findTemplateFile('Certificate of Appreciation', ['.png']) : (isSelectionLetter ? findTemplateFile('IHREO Honorary Doctorate Selection Letter 2027', ['.png']) : (isIndianScientist ? findTemplateFile('INDIAN SCIENTIST AWARD', ['.png']) : (isInternationalBusiness ? findTemplateFile('INTERNATIONAL BUSINESS EXCELLENCE AWARD', ['.png']) : (isRashtriyaGaurav ? findTemplateFile('RASHTRIYA GAURAV RATAN SAMMAN', ['.png']) : (isGaurav ? findTemplateFile('BHARTIYA GAURAV RATAN SAMMAN', ['.png']) : (isShree ? findTemplateFile('RASHTRIYA PADMA SHREE SAMMAN', ['.png']) : (isPadma ? findTemplateFile('Bhartiya Padma Bhushan Samman', ['.png']) : (isArya ? findTemplateFile('ARYA BHUSHAN SAMAJ SEVA AWARD', ['.png']) : findTemplateFile('Doctorate IHREO', ['.png']))))))))));
+      const isWomenIcon = !isAppreciation && !isSelectionLetter && String(templateId || '').toLowerCase().includes('women') && String(templateId || '').toLowerCase().includes('icon');
+      const isIndianScientist = !isAppreciation && !isSelectionLetter && !isWomenIcon && String(templateId || '').toLowerCase().includes('scientist');
+      const isInternationalBusiness = !isAppreciation && !isSelectionLetter && !isWomenIcon && !isIndianScientist && (String(templateId || '').toLowerCase().includes('international') || (String(templateId || '').toLowerCase().includes('business') && String(templateId || '').toLowerCase().includes('excellence')));
+      const isRashtriyaGaurav = !isAppreciation && !isSelectionLetter && !isWomenIcon && !isIndianScientist && !isInternationalBusiness && String(templateId || '').toLowerCase().includes('rashtriya') && (String(templateId || '').toLowerCase().includes('gaurav') || String(templateId || '').toLowerCase().includes('ratan'));
+      const isGaurav = !isAppreciation && !isSelectionLetter && !isWomenIcon && !isIndianScientist && !isInternationalBusiness && !isRashtriyaGaurav && (String(templateId || '').toLowerCase().includes('gaurav') || String(templateId || '').toLowerCase().includes('ratan'));
+      const isShree = !isAppreciation && !isSelectionLetter && !isWomenIcon && !isIndianScientist && !isInternationalBusiness && !isRashtriyaGaurav && !isGaurav && (String(templateId || '').toLowerCase().includes('shree') || (String(templateId || '').toLowerCase().includes('rashtriya') && String(templateId || '').toLowerCase().includes('padma')));
+      const isBhushanNew = !isAppreciation && !isSelectionLetter && !isWomenIcon && !isIndianScientist && !isInternationalBusiness && !isRashtriyaGaurav && !isGaurav && !isShree && (String(templateId || '').toLowerCase().includes('padma-bhushan-samman-new') || (String(templateId || '').toLowerCase().includes('bhushan') && (String(templateId || '').toLowerCase().includes('-new') || String(templateId || '').toLowerCase().includes('updated'))));
+      const isPadma = !isAppreciation && !isSelectionLetter && !isWomenIcon && !isIndianScientist && !isInternationalBusiness && !isRashtriyaGaurav && !isGaurav && !isShree && !isBhushanNew && String(templateId || '').toLowerCase().includes('padma');
+      const isArya = !isAppreciation && !isSelectionLetter && !isWomenIcon && !isIndianScientist && !isInternationalBusiness && !isRashtriyaGaurav && !isGaurav && (String(templateId || '').toLowerCase().includes('arya') || String(templateId || '').toLowerCase().includes('samaj'));
+      const basePngPath = findTemplateFile(templateId, ['.png']) || (isAppreciation ? findTemplateFile('Certificate of Appreciation', ['.png']) : (isSelectionLetter ? findTemplateFile('IHREO Honorary Doctorate Selection Letter 2027', ['.png']) : (isWomenIcon ? findTemplateFile('INTERNATIONAL WOMEN ICON AWARD', ['.png']) : (isIndianScientist ? findTemplateFile('INDIAN SCIENTIST AWARD', ['.png']) : (isInternationalBusiness ? findTemplateFile('INTERNATIONAL BUSINESS EXCELLENCE AWARD', ['.png']) : (isRashtriyaGaurav ? findTemplateFile('RASHTRIYA GAURAV RATAN SAMMAN', ['.png']) : (isGaurav ? findTemplateFile('BHARTIYA GAURAV RATAN SAMMAN', ['.png']) : (isShree ? findTemplateFile('RASHTRIYA PADMA SHREE SAMMAN', ['.png']) : (isBhushanNew ? findTemplateFile('bhartiya-padma-bhushan-samman-new', ['.png']) : (isPadma ? findTemplateFile('Bhartiya Padma Bhushan Samman', ['.png']) : (isArya ? findTemplateFile('ARYA BHUSHAN SAMAJ SEVA AWARD', ['.png']) : findTemplateFile('Doctorate IHREO', ['.png']))))))))))));
       if (basePngPath && fs.existsSync(basePngPath)) {
         const { createCanvas, loadImage } = await import('canvas');
         const bgImg = await loadImage(basePngPath);
@@ -1862,6 +2143,188 @@ export const generateCertificate = async (studentData, templateId, customDomain)
           }
           ctx.fillStyle = '#111827';
           ctx.fillText(nameStr, 430.42 * scaleX, (595.2756 - 327.13) * scaleY);
+
+          fs.writeFileSync(pngPath, canvas.toBuffer('image/png'));
+        } else if (isWomenIcon) {
+          const canvas = createCanvas(bgImg.width, bgImg.height);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(bgImg, 0, 0);
+
+          const scaleX = bgImg.width / 595.28;
+          const scaleY = bgImg.height / 841.89;
+
+          const cinNo = studentData.cin_no || 'U85499DL2025NPL459383';
+          const licNo = studentData.licence_no || '176566';
+          const regNo = studentData.reg_no || '459383';
+          let rawSlNo = studentData.serial_no || studentData.refno || '459383/IHREO0218';
+          let formattedSlNo = String(rawSlNo).trim();
+          if (!formattedSlNo.includes('459383') && !formattedSlNo.includes('/')) {
+            formattedSlNo = `459383/${formattedSlNo}`;
+          }
+          const cleanCertNo = String(studentData.certificateNumber || formattedSlNo.replace('IHREO/', 'IHREO/CERT/') || 'IHREO/CERT/2026/0218').replace(/WCAEO/gi, 'IHREO');
+
+          // 1. Top-Left 4 Identification Lines
+          ctx.fillStyle = '#141414';
+          ctx.font = `${8.8 * scaleX}px Arial, Helvetica, sans-serif`;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'alphabetic';
+          ctx.fillText(`CIN NO:- ${cinNo}`, 68.0 * scaleX, (841.89 - 767.0) * scaleY);
+          ctx.fillText(`Licence No:- ${licNo}`, 68.0 * scaleX, (841.89 - 756.0) * scaleY);
+          ctx.fillText(`Sl. No. ${formattedSlNo}`, 68.0 * scaleX, (841.89 - 745.0) * scaleY);
+          ctx.fillText(`Reg No. ${regNo}`, 68.0 * scaleX, (841.89 - 734.0) * scaleY);
+
+          // 2. Top-Right Dynamic QR Code
+          const domain = resolveAppDomain(customDomain);
+          const verifyUrl = `${domain}/verify?cert=${encodeURIComponent(cleanCertNo)}`;
+          const qrBuf = await QRCode.toBuffer(verifyUrl, { margin: 1, width: Math.round(56.0 * scaleX), errorCorrectionLevel: 'M' });
+          const qrImg = await loadImage(qrBuf);
+          ctx.drawImage(qrImg, 468.0 * scaleX, (841.89 - 716.0 - 56.0) * scaleY, 56.0 * scaleX, 56.0 * scaleY);
+
+          // 3. Recipient Photo inside exact circular inner aperture
+          const rawBuf = await getPhotoBuffer(studentData.photoUrl || studentData.recipient_photo || studentData.photo || studentData.image);
+          if (rawBuf) {
+            const photo = await loadImage(rawBuf);
+            renderPhotoOnCanvas(ctx, photo, PHOTO_CONFIGS['international-women-icon-award'], scaleX, scaleY, 841.89, studentData.focalPoint);
+          }
+
+          // 4. Dynamic Recipient Name
+          const nameStr = String(studentData.fullName || studentData.full_name || 'Recipient Name').trim();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'alphabetic';
+          let nameSize = 27.0;
+          ctx.font = `italic bold ${nameSize * scaleX}px "Times New Roman", serif`;
+          while (nameSize > 12.0 && ctx.measureText(nameStr).width > 280 * scaleX) {
+            nameSize -= 0.5;
+            ctx.font = `italic bold ${nameSize * scaleX}px "Times New Roman", serif`;
+          }
+          ctx.fillStyle = '#5A1426';
+          ctx.fillText(nameStr, bgImg.width / 2, (841.89 - 371.1) * scaleY);
+
+          // 5. Dynamic Award Category (2 occurrences)
+          const rawCat = String(studentData.category || studentData.awardSubject || studentData.award_subject || 'Women Leadership').trim() || 'Women Leadership';
+
+          const catHeadline = `Award Category: ${rawCat}`;
+          let chSize = 13.5;
+          ctx.font = `bold ${chSize * scaleX}px "Times New Roman", serif`;
+          while (chSize > 8.5 && ctx.measureText(catHeadline).width > 430 * scaleX) {
+            chSize -= 0.25;
+            ctx.font = `bold ${chSize * scaleX}px "Times New Roman", serif`;
+          }
+          ctx.fillStyle = '#9A7420';
+          ctx.fillText(catHeadline, bgImg.width / 2, (841.89 - 336.6) * scaleY);
+
+          const fieldLine = `in the field of ${rawCat}.`;
+          let flSize = 12.37;
+          ctx.font = `${flSize * scaleX}px "Times New Roman", serif`;
+          while (flSize > 8.5 && ctx.measureText(fieldLine).width > 430 * scaleX) {
+            flSize -= 0.25;
+            ctx.font = `${flSize * scaleX}px "Times New Roman", serif`;
+          }
+          ctx.fillStyle = '#2B2320';
+          ctx.fillText(fieldLine, bgImg.width / 2, (841.89 - 282.63) * scaleY);
+
+          // 6. Dynamic Date of Issue & Certificate No.
+          const rawDate = studentData.letterIssuedAt || studentData.issue_date || new Date();
+          const dateFormatted = formatIssueDate(rawDate, 'DD-MM-YYYY');
+          const footerMeta = `Date of Issue: ${dateFormatted} | Certificate No.: ${cleanCertNo}`;
+          let metaSize = 10.5;
+          ctx.font = `${metaSize * scaleX}px "Times New Roman", serif`;
+          while (metaSize > 7.5 && ctx.measureText(footerMeta).width > 430 * scaleX) {
+            metaSize -= 0.25;
+            ctx.font = `${metaSize * scaleX}px "Times New Roman", serif`;
+          }
+          ctx.fillText(footerMeta, bgImg.width / 2, (841.89 - 140.0) * scaleY);
+
+          fs.writeFileSync(pngPath, canvas.toBuffer('image/png'));
+        } else if (isBhushanNew) {
+          const canvas = createCanvas(bgImg.width, bgImg.height);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(bgImg, 0, 0);
+
+          const scaleX = bgImg.width / 595.28;
+          const scaleY = bgImg.height / 841.89;
+
+          const cinNo = studentData.cin_no || 'U85499DL2025NPL459383';
+          const licNo = studentData.licence_no || '176566';
+          const regNo = studentData.reg_no || '459383';
+          let rawSlNo = studentData.serial_no || studentData.refno || '459383/IHREO0218';
+          let formattedSlNo = String(rawSlNo).trim();
+          if (!formattedSlNo.includes('459383') && !formattedSlNo.includes('/')) {
+            formattedSlNo = `459383/${formattedSlNo}`;
+          }
+          const cleanCertNo = String(studentData.certificateNumber || formattedSlNo.replace('IHREO/', 'IHREO/CERT/') || 'IHREO/CERT/2026/0218').replace(/WCAEO/gi, 'IHREO');
+
+          // 1. Top-Left 4 Identification Lines
+          ctx.fillStyle = '#141414';
+          ctx.font = `${8.8 * scaleX}px Arial, Helvetica, sans-serif`;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'alphabetic';
+          ctx.fillText(`CIN NO:- ${cinNo}`, 74.0 * scaleX, (841.89 - 772.0) * scaleY);
+          ctx.fillText(`Licence No:- ${licNo}`, 74.0 * scaleX, (841.89 - 761.0) * scaleY);
+          ctx.fillText(`Sl. No. ${formattedSlNo}`, 74.0 * scaleX, (841.89 - 750.0) * scaleY);
+          ctx.fillText(`Reg No. ${regNo}`, 74.0 * scaleX, (841.89 - 739.0) * scaleY);
+
+          // 2. Top-Right QR Code
+          const domain = resolveAppDomain(customDomain);
+          const verifyUrl = `${domain}/verify?cert=${encodeURIComponent(cleanCertNo)}`;
+          const qrBuf = await QRCode.toBuffer(verifyUrl, { margin: 1, width: Math.round(54.0 * scaleX), errorCorrectionLevel: 'M' });
+          const qrImg = await loadImage(qrBuf);
+          ctx.drawImage(qrImg, 468.0 * scaleX, (841.89 - 720.0 - 54.0) * scaleY, 54.0 * scaleX, 54.0 * scaleY);
+
+          // 3. Recipient Photo inside rounded gold frame
+          const rawBuf = await getPhotoBuffer(studentData.photoUrl || studentData.recipient_photo || studentData.photo || studentData.image);
+          if (rawBuf) {
+            const photo = await loadImage(rawBuf);
+            renderPhotoOnCanvas(ctx, photo, PHOTO_CONFIGS['bhartiya-padma-bhushan-samman-new'], scaleX, scaleY, 841.89, studentData.focalPoint);
+          }
+
+          // 4. Recipient Name
+          const nameStr = String(studentData.fullName || studentData.full_name || 'Recipient Name').trim();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'alphabetic';
+          let nameSize = 27.0;
+          ctx.font = `italic bold ${nameSize * scaleX}px "Times New Roman", serif`;
+          while (nameSize > 12.0 && ctx.measureText(nameStr).width > 280 * scaleX) {
+            nameSize -= 0.5;
+            ctx.font = `italic bold ${nameSize * scaleX}px "Times New Roman", serif`;
+          }
+          ctx.fillStyle = '#6D1630';
+          ctx.fillText(nameStr, bgImg.width / 2, (841.89 - 371.1) * scaleY);
+
+          // 5. Dynamic Award Category (2 occurrences)
+          const rawCat = String(studentData.category || studentData.awardSubject || studentData.award_subject || 'Social Service & Leadership').trim() || 'Social Service & Leadership';
+
+          const catHeadline = `Award Category: ${rawCat}`;
+          let chSize = 13.5;
+          ctx.font = `bold ${chSize * scaleX}px "Times New Roman", serif`;
+          while (chSize > 8.5 && ctx.measureText(catHeadline).width > 420 * scaleX) {
+            chSize -= 0.25;
+            ctx.font = `bold ${chSize * scaleX}px "Times New Roman", serif`;
+          }
+          ctx.fillStyle = '#8F6A17';
+          ctx.fillText(catHeadline, bgImg.width / 2, (841.89 - 338.1) * scaleY);
+
+          const fieldLine = `nation in the field of ${rawCat}.`;
+          let flSize = 13.12;
+          ctx.font = `${flSize * scaleX}px "Times New Roman", serif`;
+          while (flSize > 8.5 && ctx.measureText(fieldLine).width > 420 * scaleX) {
+            flSize -= 0.25;
+            ctx.font = `${flSize * scaleX}px "Times New Roman", serif`;
+          }
+          ctx.fillStyle = '#262626';
+          ctx.fillText(fieldLine, bgImg.width / 2, (841.89 - 281.13) * scaleY);
+
+          // 6. Date of Issue & Certificate No.
+          const rawDate = studentData.letterIssuedAt || studentData.issue_date || new Date();
+          const dateFormatted = formatIssueDate(rawDate, 'DD-MM-YYYY');
+          const footerMeta = `Date of Issue: ${dateFormatted} | Certificate No.: ${cleanCertNo}`;
+          let metaSize = 10.5;
+          ctx.font = `${metaSize * scaleX}px "Times New Roman", serif`;
+          while (metaSize > 7.5 && ctx.measureText(footerMeta).width > 420 * scaleX) {
+            metaSize -= 0.25;
+            ctx.font = `${metaSize * scaleX}px "Times New Roman", serif`;
+          }
+          ctx.fillText(footerMeta, bgImg.width / 2, (841.89 - 131.19) * scaleY);
 
           fs.writeFileSync(pngPath, canvas.toBuffer('image/png'));
         } else if (isSelectionLetter) {

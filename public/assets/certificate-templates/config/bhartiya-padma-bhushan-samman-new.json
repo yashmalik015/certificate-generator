@@ -1,0 +1,99 @@
+{
+  "page": {
+    "width": 595.28,
+    "height": 841.89,
+    "orientation": "portrait"
+  },
+  "fields": {
+    "cin_no": {
+      "x": 74.0,
+      "y": 772.0,
+      "fontSize": 8.8,
+      "align": "left",
+      "color": "#141414",
+      "font": "regular"
+    },
+    "licence_no": {
+      "x": 74.0,
+      "y": 761.0,
+      "fontSize": 8.8,
+      "align": "left",
+      "color": "#141414",
+      "font": "regular"
+    },
+    "serial_no": {
+      "x": 74.0,
+      "y": 750.0,
+      "fontSize": 8.8,
+      "align": "left",
+      "color": "#141414",
+      "font": "regular"
+    },
+    "reg_no": {
+      "x": 74.0,
+      "y": 739.0,
+      "fontSize": 8.8,
+      "align": "left",
+      "color": "#141414",
+      "font": "regular"
+    },
+    "fullName": {
+      "x": 297.64,
+      "y": 371.1,
+      "fontSize": 27.0,
+      "minFontSize": 12.0,
+      "maxWidth": 280,
+      "align": "center",
+      "color": "#6D1630",
+      "font": "boldItalic"
+    },
+    "categoryHeadline": {
+      "x": 297.64,
+      "y": 338.1,
+      "fontSize": 13.5,
+      "align": "center",
+      "color": "#8F6A17",
+      "font": "bold"
+    },
+    "categoryField": {
+      "x": 297.64,
+      "y": 281.13,
+      "fontSize": 13.12,
+      "align": "center",
+      "color": "#262626",
+      "font": "regular"
+    },
+    "issueMeta": {
+      "x": 297.64,
+      "y": 131.19,
+      "fontSize": 10.5,
+      "align": "center",
+      "color": "#262626",
+      "font": "regular"
+    }
+  },
+  "photo": {
+    "x": 248.91,
+    "y": 427.32,
+    "width": 97.46,
+    "height": 116.20,
+    "borderRadius": 7.50,
+    "borderWidth": 2.25,
+    "borderColor": "#8F6A17",
+    "innerX": 250.04,
+    "innerY": 428.44,
+    "innerWidth": 95.21,
+    "innerHeight": 113.95,
+    "cornerRadius": 6.38,
+    "frameX": 248.91,
+    "frameY": 427.32,
+    "frameWidth": 97.46,
+    "frameHeight": 116.20,
+    "frameRadius": 7.50
+  },
+  "qrCode": {
+    "x": 468.0,
+    "y": 720.0,
+    "size": 54.0
+  }
+}

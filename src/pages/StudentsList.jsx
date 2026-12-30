@@ -99,8 +99,10 @@ const StudentsList = () => {
   const getShortTemplateLabel = (templateId) => {
     const lower = String(templateId || '').toLowerCase();
     if (lower.includes('appreciation')) return 'Appreciation';
+    if (lower.includes('women') && lower.includes('icon')) return 'Women Icon';
     if (lower.includes('gaurav') || lower.includes('ratan')) return 'Gaurav Ratan';
     if (lower.includes('shree') || (lower.includes('rashtriya') && lower.includes('padma'))) return 'Padma Shree';
+    if (lower.includes('padma-bhushan-samman-new') || (lower.includes('bhushan') && (lower.includes('-new') || lower.includes('updated')))) return 'Padma Bhushan (New)';
     if (lower.includes('padma')) return 'Padma Bhushan';
     if (lower.includes('arya') || lower.includes('samaj')) return 'Arya Bhushan';
     if (lower.includes('selection letter') || (lower.includes('doctorate') && lower.includes('letter'))) return 'Selection Letter';
